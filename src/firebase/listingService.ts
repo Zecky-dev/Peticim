@@ -84,7 +84,6 @@ export const createListing = async (
       scope.setExtra('listingData', listingData);
       Sentry.captureException(error);
     });
-    console.error('CREATE_LISTING_ERROR', error);
     showToast({
       type: 'error',
       text1: 'Hata',
@@ -129,7 +128,6 @@ export const getListings = async (
       scope.setExtra('filters', filters);
       Sentry.captureException(error);
     });
-    console.error('GET_LISTINGS_ERROR', error);
     return { listings: [], lastDoc: null };
   }
 };
@@ -214,7 +212,6 @@ export const getListingsByIds = async (listingIds: string[]) => {
       scope.setExtra('listingIds', listingIds);
       Sentry.captureException(error);
     });
-    console.error('GET_LISTINGS_BY_IDS_ERROR', error);
     return [];
   }
 };

@@ -24,12 +24,10 @@ const PrivacyPolicy = () => {
         await remoteConfig().setDefaults({
           PRIVACY_POLICY_URL: '',
         });
-        console.log('Default values set.');
         await remoteConfig().fetchAndActivate();
         const url = remoteConfig().getValue('PRIVACY_POLICY_URL').asString();
         setPdfUrl(url);
       } catch (error) {
-        console.error('Error fetching remote config:', error);
       } finally {
         setLoading(false);
       }

@@ -8,6 +8,8 @@ import {
   API_URL,
 } from '@env';
 import * as Sentry from '@sentry/react-native';
+import { logHttpRequest, logHttpResponse, logHttpError } from '@utils/httpLogger';
+import { isHttpLoggerEnabled } from '@utils/httpLoggerConfig';
 
 export const getBaseURL = () => {
   const OS = Platform.OS;
@@ -25,7 +27,6 @@ export const getBaseURL = () => {
   }
 };
 
-console.log(getBaseURL());
 const axiosClient = axios.create({
   baseURL: getBaseURL(),
   timeout: 60000,
@@ -34,17 +35,35 @@ const axiosClient = axios.create({
   },
 });
 
-axiosClient.interceptors.response.use(
-  response => response,
-  error => {
-    if (error.response) {
-      console.log('ERROR_STATUS_CODE: ', error.response.status);
-      console.log('ERROR_STATUS_DATA: ', error.response.data);
-    } else if (error.request) {
-      console.log('ERROR_NO_RESPONSE: ', error.request);
-    } else {
-      console.log('ERROR: ', error.message);
+// --- REQUEST INTERCEPTOR ---
+axiosClient.interceptors.request.use(
+  config => {
+    // Detaylı HTTP request loglaması
+    if (isHttpLoggerEnabled()) {
+      logHttpRequest(config);
     }
+
+    return config;
+  },
+  error => Promise.reject(error),
+);
+
+// --- RESPONSE INTERCEPTOR ---
+axiosClient.interceptors.response.use(
+  response => {
+    // Detaylı HTTP response loglaması
+    if (isHttpLoggerEnabled()) {
+      logHttpResponse(response);
+    }
+
+    return response;
+  },
+  error => {
+    // Detaylı HTTP error loglaması
+    if (isHttpLoggerEnabled()) {
+      logHttpError(error);
+    }
+
     Sentry.captureException(error);
     return Promise.reject(error);
   },

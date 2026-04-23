@@ -1,5 +1,12 @@
 import React, { useEffect, useRef } from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View, BackHandler, Alert } from 'react-native';
+import {
+  ActivityIndicator,
+  Text,
+  TouchableOpacity,
+  View,
+  BackHandler,
+  Alert,
+} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Toast from 'react-native-toast-message';
 import { toastConfig } from '@config/toastConfig';
@@ -29,11 +36,19 @@ import {
   AuthMethodChoice,
   PrivacyPolicy,
 } from '@screens';
-import { HeaderLogo, Icon } from '@components';
+import {
+  HeaderLogo,
+  Icon,
+  UpdateModal,
+} from '@components';
 import { SENTRY_DSN } from '@env';
 
 import LoadingProvider from '@context/LoadingContext';
 import AuthProvider, { useAuth } from '@context/AuthContext';
+import {
+  VersionCheckProvider,
+  useVersionCheckContext,
+} from '@context/VersionCheckContext';
 
 import {
   setupNotificationChannel,
@@ -45,6 +60,8 @@ import {
   handlePendingNotificationActions,
 } from '@firebase/notificationService';
 
+import { configureHttpLogger } from '@utils/httpLoggerConfig';
+
 import colors from '@utils/colors';
 import styles from './App.style';
 
@@ -53,6 +70,11 @@ import { updateFCMToken } from '@firebase/authService';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 import * as Sentry from '@sentry/react-native';
+
+// HTTP Logger Konfigürasyonu
+configureHttpLogger({
+  enabled: __DEV__,
+});
 
 Sentry.init({
   dsn: SENTRY_DSN,
@@ -234,9 +256,17 @@ const PrivacyPolicyStack = () => (
 
 const RootNavigator = () => {
   const { user, requiresPrivacyPolicyAcceptance } = useAuth();
+  const {
+    isUpdateRequired,
+    isUpdateAvailable,
+    currentVersion,
+    latestVersion,
+  } = useVersionCheckContext();
   const [isOnboardingCompleted, setIsOnboardingCompleted] = React.useState<
     boolean | null
   >(null);
+  const [dismissedOptionalVersion, setDismissedOptionalVersion] =
+    React.useState<string | null>(null);
 
   useEffect(() => {
     checkOnboardingStatus();
@@ -248,8 +278,13 @@ const RootNavigator = () => {
         'onboarding_completed',
       );
       setIsOnboardingCompleted(onboardingStatus === 'true');
+
+      // Load dismissed optional version (to avoid re-showing same update)
+      const dismissedVersion = await AsyncStorage.getItem(
+        'dismissed_optional_version',
+      );
+      setDismissedOptionalVersion(dismissedVersion);
     } catch (error) {
-      console.log('Error checking onboarding status:', error);
       setIsOnboardingCompleted(false);
     }
   };
@@ -258,10 +293,36 @@ const RootNavigator = () => {
     try {
       await AsyncStorage.setItem('onboarding_completed', 'true');
       setIsOnboardingCompleted(true);
-    } catch (error) {
-      console.log('Error saving onboarding status:', error);
+    } catch (error) {}
+  };
+
+  const handleDismissOptionalUpdate = async () => {
+    // Save dismissed version so we don't show same update again
+    if (latestVersion) {
+      await AsyncStorage.setItem(
+        'dismissed_optional_version',
+        latestVersion,
+      );
+      setDismissedOptionalVersion(latestVersion);
     }
   };
+
+  // PRIORITY 0️⃣: Version Check - Show Update (Required > Dismiss Optional)
+  // For optional updates: only show if new version is different from dismissed version
+  if (
+    latestVersion &&
+    (isUpdateRequired ||
+      (isUpdateAvailable && dismissedOptionalVersion !== latestVersion))
+  ) {
+    return (
+      <UpdateModal
+        isRequired={isUpdateRequired}
+        currentVersion={currentVersion}
+        latestVersion={latestVersion}
+        onDismiss={handleDismissOptionalUpdate}
+      />
+    );
+  }
 
   // 1️⃣ Loading ekranı sadece initial auth check için
   if (user === undefined || isOnboardingCompleted === null) {
@@ -310,7 +371,9 @@ const AppContent = ({
       <NavigationContainer ref={navigationRef} onReady={onNavigationReady}>
         <LoadingProvider>
           <AuthProvider>
-            <RootNavigator />
+            <VersionCheckProvider>
+              <RootNavigator />
+            </VersionCheckProvider>
           </AuthProvider>
         </LoadingProvider>
       </NavigationContainer>
@@ -355,24 +418,20 @@ const App = () => {
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
       () => {
-        Alert.alert(
-          'Uygulamadan Çık',
-          'Uygulamadan çıkmak istiyor musunuz?',
-          [
-            {
-              text: 'Hayır',
-              style: 'cancel',
-              onPress: () => {},
+        Alert.alert('Uygulamadan Çık', 'Uygulamadan çıkmak istiyor musunuz?', [
+          {
+            text: 'Hayır',
+            style: 'cancel',
+            onPress: () => {},
+          },
+          {
+            text: 'Evet',
+            style: 'destructive',
+            onPress: () => {
+              BackHandler.exitApp();
             },
-            {
-              text: 'Evet',
-              style: 'destructive',
-              onPress: () => {
-                BackHandler.exitApp();
-              },
-            },
-          ],
-        );
+          },
+        ]);
         return true;
       },
     );
@@ -400,6 +459,6 @@ const App = () => {
       />
     </SafeAreaProvider>
   );
-}
+};
 
 export default Sentry.wrap(App);

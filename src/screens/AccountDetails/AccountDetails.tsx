@@ -26,8 +26,6 @@ const AccountDetails = () => {
   const { showLoading, hideLoading } = useLoading();
   const { getLocationInfo } = useLocation();
 
-  console.log('USER_DETAILS', userDetails);
-
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const updateUserDetails = async (values: any) => {
@@ -56,7 +54,6 @@ const AccountDetails = () => {
         text2: 'Hesap detaylarınız güncellendi.'
       })
     } catch (err) {
-      console.error(err);
       Alert.alert('Hata', 'Bilgiler güncellenirken bir hata oluştu.');
     } finally {
       hideLoading();

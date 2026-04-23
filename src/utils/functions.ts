@@ -6,7 +6,6 @@ export const getValidToken = async () => {
   try {
     return await getIdToken(currentUser, false);
   } catch (e: any) {
-    console.log('TOKEN_ERROR', e);
     return null;
   }
 };

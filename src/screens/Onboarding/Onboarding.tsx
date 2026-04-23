@@ -64,7 +64,6 @@ const OnBoarding = ({ onComplete }: OnBoardingProps) => {
       );
       nextSlide();
     } catch (err) {
-      console.warn('Konum izni hatası:', err);
       nextSlide();
     }
   };
@@ -81,15 +80,8 @@ const OnBoarding = ({ onComplete }: OnBoardingProps) => {
           buttonPositive: 'İzin Ver',
         },
       );
-
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        console.log('Bildirim izni verildi');
-      } else {
-        console.log('Bildirim izni reddedildi');
-      }
       nextSlide();
     } catch (err) {
-      console.warn('Bildirim izni hatası:', err);
       nextSlide();
     }
   };
@@ -98,7 +90,6 @@ const OnBoarding = ({ onComplete }: OnBoardingProps) => {
     try {
       await AsyncStorage.setItem('@onboarding_completed', 'true');
     } catch (error) {
-      console.error('COMPLETE_ONBOARDING_ERROR', error);
     } finally {
       onComplete();
     }

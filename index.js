@@ -9,6 +9,4 @@ import { cm } from '@firebase/firebase'
 import App from './src/App';
 
 AppRegistry.registerComponent(appName, () => App);
-setBackgroundMessageHandler(cm, async remoteMessage => {
-  console.log('Background message handled:', remoteMessage);
-});
+setBackgroundMessageHandler(cm, async remoteMessage => {});

@@ -29,7 +29,7 @@ export interface ListingItem {
     latitude: number;
     longitude: number;
   };
-  views: number;
+  views: number; // TODO: Views sistemi daha sonra yapılacak (şimdilik 0)
   status: 'approved' | 'rejected' | 'pending';
   rejectionReason: string;
   updatedAt: Date;

@@ -77,7 +77,6 @@ const handleNotificationAction = (notificationData: any) => {
 export const getFcmTokenService = async () => {
   try {
     const token = await getToken(cm);
-    console.log('FCM Token obtained:', token);
     return token;
   } catch (error: any) {
     Sentry.withScope(scope => {
@@ -91,7 +90,6 @@ export const getFcmTokenService = async () => {
 
 export const listenFcmTokenRefreshService = (callback: (token: string) => void) => {
   const unsubscribe = onTokenRefresh(cm, token => {
-    console.log('FCM Token refreshed:', token);
     callback(token);
   });
   return unsubscribe;

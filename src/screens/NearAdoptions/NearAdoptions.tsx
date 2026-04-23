@@ -31,9 +31,7 @@ const NearAdoptions = () => {
     if (!locationInfo) return;
     const { latitude, longitude } = locationInfo;
     setCoordinates({ latitude, longitude });
-
     const nearby = await getNearbyListings({ latitude, longitude }, 5);
-    console.log('nearby list', nearby);
     setNearbyListings(nearby);
   };
 
@@ -80,7 +78,7 @@ const NearAdoptions = () => {
             radius={5000}
             strokeWidth={2}
             strokeColor="#FFFFFF"
-          fillColor="rgba(121, 22, 218, 0.2)"
+            fillColor="rgba(121, 22, 218, 0.2)"
           />
           {nearbyListings.map(l => (
             <Marker

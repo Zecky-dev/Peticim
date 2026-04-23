@@ -89,16 +89,7 @@ const ListingItem = ({ data, favorited }: ListingItemProps) => {
               </View>
             </View>
           </View>
-          <View
-            style={[
-              styles.infoRow,
-              { position: 'absolute', bottom: 4, right: 4 },
-            ]}
-          >
-            <Text style={[styles.infoValue, { color: colors.black_50 }]}>
-              {data.views} Görüntülenme
-            </Text>
-          </View>
+
         </View>
       </TouchableOpacity>
     );

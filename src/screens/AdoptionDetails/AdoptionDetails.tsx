@@ -24,7 +24,6 @@ import {
 import { CircleButton, Button, Icon, ChipCard, Input } from '@components';
 import { useUserDetails } from '@hooks/useUserDetails';
 import { useAuth } from '@context/AuthContext';
-import { incrementListingView } from '@api/listing';
 import {
   deleteListing,
   reportListing,
@@ -65,21 +64,6 @@ const AdoptionDetails = () => {
       setIsFavorited(currentUserDetails.favorites.includes(data.id));
     }
   }, [currentUserDetails, data.id]);
-
-  useEffect(() => {
-    const handleViewIncrement = async () => {
-      try {
-        const viewerId = user?.uid;
-        if (!viewerId) return;
-        await incrementListingView(data.id, viewerId);
-      } catch (err) {
-        console.error('View increment error:', err);
-      }
-    };
-    if (data.id && user?.uid) {
-      handleViewIncrement();
-    }
-  }, [data.id, user?.uid]);
 
   const sendWhatsappMessage = () => {
     const phoneNumber = data.phone;

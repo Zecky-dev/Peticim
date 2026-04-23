@@ -16,6 +16,7 @@ import { useLoading } from '@context/LoadingContext';
 import { useNavigation } from '@react-navigation/native';
 import { uploadImages } from '@api/image';
 import { showToast } from '@config/toastConfig';
+import { getAppVersion } from '@utils/appVersion';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import styles from './Profile.style';
@@ -100,8 +101,6 @@ const Profile = () => {
     };
     handleUserAvatarChange();
   }, [images, userDetails?.id]);
-
-  console.log('USER_DETAILS', userDetails);
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -206,6 +205,12 @@ const Profile = () => {
           }}
           backgroundColor={colors.error}
         />
+      </View>
+
+      <View style={{ alignItems: 'center', marginTop: 24, marginBottom: 16 }}>
+        <Text style={{ color: colors.black_50, fontSize: 12 }}>
+          Sürüm {getAppVersion()}
+        </Text>
       </View>
 
       <Modal

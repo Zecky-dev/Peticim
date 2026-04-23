@@ -113,7 +113,6 @@ export const signInUser = async (email: string, password: string) => {
       scope.setExtra('email', email);
       Sentry.captureException(error);
     });
-    console.error('SIGN_IN_USER_ERROR', error);
     throw error;
   }
 };
@@ -177,7 +176,6 @@ export const acceptPrivacyPolicy = async (userId: string) => {
       scope.setExtra('userId', userId);
       Sentry.captureException(error);
     });
-    console.error('acceptPrivacyPolicy error:', error);
     showToast({
       type: 'error',
       text1: 'Hata',
@@ -226,10 +224,8 @@ export const googleSignIn = async () => {
     if (isErrorWithCode(error)) {
       switch (error.code) {
         case statusCodes.IN_PROGRESS:
-          console.log('Google sign in progress..');
           break;
         case statusCodes.PLAY_SERVICES_NOT_AVAILABLE:
-          console.log('Play services not available');
           break;
         default:
           break;

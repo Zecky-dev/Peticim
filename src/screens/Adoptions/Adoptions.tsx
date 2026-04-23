@@ -106,13 +106,11 @@ const Adoptions = () => {
     const fetchCities = async () => {
       const citiesRes = await getCities();
       if (citiesRes) {
-        console.log('CITIES_RES', citiesRes);
         const formattedCities = citiesRes
           .map((c: any) => ({ label: c.name, value: c.id }))
           .sort((a, b) =>
             a.label.localeCompare(b.label, 'tr', { sensitivity: 'base' }),
           );
-        console.log('FORMATTED_CITIES', formattedCities);
         setLocation((prev: any) => ({
           ...prev,
           cities: formattedCities,

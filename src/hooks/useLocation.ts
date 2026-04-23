@@ -82,7 +82,6 @@ const useLocation = () => {
         ]
           .filter(Boolean)
           .join(', ');
-        console.log(addr);
         city = addr.province || addr.city || addr.town || addr.state || '';
         district =
           addr.district || addr.suburb || addr.county || addr.town || '';

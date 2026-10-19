@@ -35,7 +35,7 @@ module.exports = {
       'module:react-native-dotenv',
       {
         moduleName: '@env',
-        path: './src/.env',
+        path: `./src/.env.${process.env.APP_ENV || 'dev'}`,
         blacklist: null,
         whitelist: null,
         safe: false,

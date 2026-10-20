@@ -1,3 +1,5 @@
+require 'fileutils'
+
 # Resolve react_native_pods.rb with node to allow for hoisting
 require Pod::Executable.execute_command('node', ['-p',
   'require.resolve(
@@ -6,6 +8,14 @@ require Pod::Executable.execute_command('node', ['-p',
   )', __dir__]).strip
 
 platform :ios, min_ios_version_supported
+
+project 'Peticim',
+  'Debug' => :debug,
+  'Release' => :release,
+  'Debug-Dev' => :debug,
+  'Debug-Prod' => :debug,
+  'Release-Prod' => :release
+
 prepare_react_native_project!
 use_frameworks! :linkage => :static
 $RNFirebaseAsStaticFramework = true
@@ -40,5 +50,56 @@ target 'Peticim' do
       config[:reactNativePath],
       :mac_catalyst_enabled => false,
     )
+
+    # react-native-exit-app still imports the pre-0.81 codegen header path.
+    exit_app_root = File.expand_path('../node_modules/react-native-exit-app/ios/RNExitApp', __dir__)
+    {
+      'RNExitApp.h' => '#import <React-Codegen/RNExitAppSpec/RNExitAppSpec.h>',
+      'RNExitApp.mm' => '#import <RNExitAppSpec/RNExitAppSpec.h>',
+    }.each do |file_name, old_import|
+      file_path = File.join(exit_app_root, file_name)
+      next unless File.exist?(file_path)
+      content = File.read(file_path)
+      patched = content.gsub(old_import, '#import "RNExitAppSpec.h"')
+      File.write(file_path, patched) if patched != content
+    end
+
+    # Codegen bakes a relative path to react-native that walks out of the project.
+    installer.pods_project.targets.each do |target|
+      next unless target.name == 'ReactCodegen'
+      target.shell_script_build_phases.each do |phase|
+        next unless phase.shell_script&.include?('RCT_SCRIPT_RN_DIR')
+        phase.shell_script = phase.shell_script
+          .gsub(
+            /export RCT_SCRIPT_RN_DIR="[^"]+"/,
+            'export RCT_SCRIPT_RN_DIR="$RCT_SCRIPT_POD_INSTALLATION_ROOT/../node_modules/react-native"'
+          )
+          .gsub(
+            /export RCT_SCRIPT_APP_PATH="[^"]+"/,
+            'export RCT_SCRIPT_APP_PATH="$RCT_SCRIPT_POD_INSTALLATION_ROOT/.."'
+          )
+      end
+    end
+
+    installer.pods_project.targets.each do |target|
+      next unless target.name == 'RNExitApp'
+      target.build_configurations.each do |config|
+        paths = config.build_settings['HEADER_SEARCH_PATHS'] || ['$(inherited)']
+        paths = [paths] if paths.is_a?(String)
+        spec_path = '"$(PODS_ROOT)/../build/generated/ios/RNExitAppSpec"'
+        config.build_settings['HEADER_SEARCH_PATHS'] = paths | [spec_path]
+      end
+    end
+
+    # Xcode 26's Apple Clang breaks fmt 11 consteval. Keep consteval off.
+    fmt_base = File.join(__dir__, 'Pods/fmt/include/fmt/base.h')
+    if File.exist?(fmt_base)
+      content = File.read(fmt_base)
+      patched = content.gsub(
+        "#elif defined(__apple_build_version__) && __apple_build_version__ < 14000029L\n#  define FMT_USE_CONSTEVAL 0  // consteval is broken in Apple clang < 14.",
+        "#elif defined(__apple_build_version__)\n#  define FMT_USE_CONSTEVAL 0  // consteval is broken in Apple clang."
+      )
+      File.write(fmt_base, patched) if patched != content
+    end
   end
 end

@@ -10,7 +10,9 @@
     "start:prod": "APP_ENV=prod react-native start --reset-cache",
     "build:android:dev": "cd android && ./gradlew assembleDevRelease && cd ..",
     "build:android:prod": "npx react-native build-android --mode=prodRelease",
-    "ios": "react-native run-ios",
+    "ios": "APP_ENV=dev react-native run-ios --scheme PeticimDev --mode Debug-Dev",
+    "ios:dev": "APP_ENV=dev react-native run-ios --scheme PeticimDev --mode Debug-Dev",
+    "ios:prod": "APP_ENV=prod react-native run-ios --scheme PeticimProd --mode Debug-Prod",
     "lint": "eslint .",
     "start": "APP_ENV=dev react-native start --reset-cache",
     "test": "jest"

@@ -29,6 +29,10 @@ type InputProps = {
   maxLength?: number;
   value?: string;
   showCharacterCount?: boolean;
+  /** 'pill': yuvarlak, beyaz, ikonlu giriş alanı (kimlik doğrulama formları gibi). */
+  variant?: 'default' | 'pill';
+  /** Alanın solunda gösterilen ikon (material-community adı). */
+  leftIcon?: string;
 } & TextInputProps;
 
 const Input = ({
@@ -40,10 +44,13 @@ const Input = ({
   maxLength,
   value,
   showCharacterCount = false,
+  variant = 'default',
+  leftIcon,
   ...rest
 }: InputProps) => {
   const [hidden, setHidden] = useState(secureContent);
   const [textValue, setTextValue] = useState(value || '');
+  const isPill = variant === 'pill';
   useEffect(() => {
     setTextValue(value || '');
   }, [value]);
@@ -60,15 +67,33 @@ const Input = ({
   return (
     <View style={[styles.outerContainer, customStyles?.outerContainer]}>
       {label && (
-        <Text style={[styles.label, customStyles?.label]}>{label}</Text>
+        <Text
+          style={[
+            styles.label,
+            isPill && styles.pillLabel,
+            customStyles?.label,
+          ]}
+        >
+          {label}
+        </Text>
       )}
 
-      <View style={[styles.inputContainer, customStyles?.inputContainer]}>
+      <View
+        style={[
+          styles.inputContainer,
+          isPill && styles.pillInputContainer,
+          isPill && !!error && { borderColor: colors.error },
+          customStyles?.inputContainer,
+        ]}
+      >
+        {!!leftIcon && (
+          <Icon name={leftIcon} size={22} color={colors.iconMuted} />
+        )}
         <TextInput
           secureTextEntry={hidden}
-          style={[styles.input, customStyles?.input]}
+          style={[styles.input, isPill && styles.pillInput, customStyles?.input]}
           placeholder={placeholder}
-          placeholderTextColor={colors.gray}
+          placeholderTextColor={isPill ? colors.placeholder : colors.gray}
           maxLength={maxLength}
           onChangeText={text => {
             setTextValue(text);
@@ -82,11 +107,19 @@ const Input = ({
             onPress={() => setHidden(!hidden)}
             style={styles.hideUnhideButton}
           >
-            <Icon
-              name={hidden ? 'eye-off' : 'eye'}
-              size={20}
-              color={colors.gray}
-            />
+            {isPill ? (
+              <Icon
+                name={hidden ? 'eye-off-outline' : 'eye-outline'}
+                size={22}
+                color={hidden ? colors.iconMuted : colors.primaryStrong}
+              />
+            ) : (
+              <Icon
+                name={hidden ? 'eye-off' : 'eye'}
+                size={20}
+                color={colors.gray}
+              />
+            )}
           </TouchableOpacity>
         )}
 

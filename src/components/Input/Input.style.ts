@@ -35,5 +35,28 @@ export default StyleSheet.create({
     position: "absolute",
     right: 4,
     bottom: 4
-  }
+  },
+
+  // variant="pill"
+  pillLabel: {
+    fontSize: 15,
+    color: colors.textPrimary,
+    marginBottom: 5,
+  },
+  pillInputContainer: {
+    height: 52,
+    paddingHorizontal: 16,
+    paddingVertical: 0,
+    borderRadius: 26,
+    backgroundColor: colors.white,
+    borderColor: colors.border,
+    gap: 12,
+  },
+  pillInput: {
+    height: '100%',
+    padding: 0,
+    fontFamily: 'Comfortaa-Medium',
+    fontSize: 15,
+    color: colors.textPrimary,
+  },
 });

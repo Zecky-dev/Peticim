@@ -3,6 +3,7 @@ import colors from '@utils/colors';
 
 export default StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.screenBackground },
+  flex: { flex: 1 },
   body: { flex: 1, justifyContent: 'center', paddingHorizontal: 20 },
   title: {
     fontFamily: 'Comfortaa-Bold',

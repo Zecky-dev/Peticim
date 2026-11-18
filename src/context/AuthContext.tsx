@@ -101,8 +101,8 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const googleLogin = async () => {
     try {
-      showLoading();
-      await googleSignIn();
+      // Yükleniyor modalı Google penceresiyle çakışmasın diye hesap seçilince açılır.
+      await googleSignIn(showLoading);
       
       const loggedInUser = auth.currentUser; // Anlık oturum açmış kullanıcıyı al
       

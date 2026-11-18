@@ -160,11 +160,16 @@ export const updateFCMToken = async (
   }
 };
 
-export const googleSignIn = async () => {
+/**
+ * @param onAccountSelected Google penceresi kapanıp hesap seçildikten sonra çağrılır;
+ * yükleniyor göstergesi bu noktadan önce açılmamalı (iOS iki sunumu aynı anda açamaz).
+ */
+export const googleSignIn = async (onAccountSelected?: () => void) => {
   try {
     await GoogleSignin.hasPlayServices();
     const response = await GoogleSignin.signIn();
     if (!isSuccessResponse(response)) return;
+    onAccountSelected?.();
 
     const { idToken } = response.data;
     const credential = GoogleAuthProvider.credential(idToken);

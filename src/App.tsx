@@ -364,7 +364,7 @@ const AppContent = ({
           </AuthProvider>
         </LoadingProvider>
       </NavigationContainer>
-      <Toast config={toastConfig} topOffset={insets.top + 32} />
+      <Toast config={toastConfig} topOffset={insets.top + 8} />
     </>
   );
 };

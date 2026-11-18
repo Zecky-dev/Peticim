@@ -17,3 +17,4 @@ export {default as LegalModal} from './LegalModal';
 export {default as ScreenHeader} from './ScreenHeader';
 export {default as IconBadge} from './IconBadge';
 export {default as TextLink} from './TextLink';
+export {default as ToastCard} from './ToastCard';

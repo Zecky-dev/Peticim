@@ -33,6 +33,7 @@
 		7C933CB0EB0B4A64AFCC5160 /* Comfortaa-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Comfortaa-Medium.ttf"; path = "../src/assets/fonts/Comfortaa-Medium.ttf"; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = Peticim/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		91166579CDF043E88A8CE8B2 /* Comfortaa-Bold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Comfortaa-Bold.ttf"; path = "../src/assets/fonts/Comfortaa-Bold.ttf"; sourceTree = "<group>"; };
+		A1APPLE0000000000000001 /* Peticim.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; name = Peticim.entitlements; path = Peticim/Peticim.entitlements; sourceTree = "<group>"; };
 		A1DEVDBG00000000000001 /* Pods-Peticim.debug-dev.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Peticim.debug-dev.xcconfig"; path = "Target Support Files/Pods-Peticim/Pods-Peticim.debug-dev.xcconfig"; sourceTree = "<group>"; };
 		A1DEVPRD00000000000002 /* Pods-Peticim.debug-prod.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Peticim.debug-prod.xcconfig"; path = "Target Support Files/Pods-Peticim/Pods-Peticim.debug-prod.xcconfig"; sourceTree = "<group>"; };
 		A1RELPRD00000000000003 /* Pods-Peticim.release-prod.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Peticim.release-prod.xcconfig"; path = "Target Support Files/Pods-Peticim/Pods-Peticim.release-prod.xcconfig"; sourceTree = "<group>"; };
@@ -66,6 +67,7 @@
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				761780EC2CA45674006654EE /* AppDelegate.swift */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
+				A1APPLE0000000000000001 /* Peticim.entitlements */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
 			);
@@ -336,6 +338,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Peticim/Peticim.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = FMR7P4AJ3Q;
 				DISPLAY_NAME = "Peticim Test";
@@ -367,6 +370,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Peticim/Peticim.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = FMR7P4AJ3Q;
 				DISPLAY_NAME = Peticim;
@@ -562,6 +566,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIconDev;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Peticim/Peticim.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = FMR7P4AJ3Q;
 				DISPLAY_NAME = "Peticim Test";
@@ -593,6 +598,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Peticim/Peticim.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = FMR7P4AJ3Q;
 				DISPLAY_NAME = Peticim;
@@ -624,6 +630,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Peticim/Peticim.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = FMR7P4AJ3Q;
 				DISPLAY_NAME = Peticim;

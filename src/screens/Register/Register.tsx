@@ -6,26 +6,39 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-import { CircleButton, Button, Alert, Input } from '@components';
-
 import { Formik } from 'formik';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { showToast } from '@config/toastConfig';
 import { registerValidationSchema } from '@utils/validationSchemas';
 import { generateFirebaseErrorMessage } from '@firebase/helpers/generateFirebaseErrorMessage';
 import { useAuth } from '@context/AuthContext';
-
+import {
+  Button,
+  Checkbox,
+  Icon,
+  IconBadge,
+  Input,
+  LegalModal,
+  ScreenHeader,
+  TextLink,
+} from '@components';
+import { LegalDocType } from '@components/LegalModal';
+import colors from '@utils/colors';
 import styles from './Register.style';
 
 const Register = () => {
-  const { register, refreshUserDetails } = useAuth();
+  const { register } = useAuth();
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
+  const [accepted, setAccepted] = useState(false);
+  const [legalVisible, setLegalVisible] = useState(false);
+  const [legalType, setLegalType] = useState<LegalDocType>('terms');
+  const openLegal = (type: LegalDocType) => {
+    setLegalType(type);
+    setLegalVisible(true);
+  };
+  const navigation =
+    useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
 
   const handleRegister = async (
     email: string,
@@ -37,12 +50,7 @@ const Register = () => {
       navigation.dispatch(
         CommonActions.reset({
           index: 0,
-          routes: [
-            {
-              name: 'Login',
-              params: { prefilledEmail: email },
-            },
-          ],
+          routes: [{ name: 'Login', params: { prefilledEmail: email } }],
         }),
       );
       showToast({
@@ -53,58 +61,49 @@ const Register = () => {
         duration: 'long',
       });
     } catch (error: any) {
-      if (error.code) {
-        showToast({
-          type: 'error',
-          text1: 'Hata',
-          text2: generateFirebaseErrorMessage(error.code),
-        });
-      } else {
-        showToast({
-          type: 'error',
-          text1: 'Hata',
-          text2: 'Bilinmeyen bir hata oluştu, tekrar deneyiniz.',
-        });
-      }
+      showToast({
+        type: 'error',
+        text1: 'Hata',
+        text2: error.code
+          ? generateFirebaseErrorMessage(error.code)
+          : 'Bilinmeyen bir hata oluştu, tekrar deneyiniz.',
+      });
     }
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View
-        style={[
-          styles.backButtonContainer,
-          { top: insets.top + 16, left: insets.left + 16 },
-        ]}
-      >
-        <CircleButton iconSize={36} />
-      </View>
+    <View style={styles.container}>
+      <ScreenHeader title="Kayıt Ol" />
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 32}
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
+          contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.registerText}>Kayıt Ol</Text>
-
           <Formik
-            initialValues={{
-              name: '',
-              surname: '',
-              email: '',
-              password: '',
-            }}
+            initialValues={{ name: '', surname: '', email: '', password: '' }}
             validationSchema={registerValidationSchema}
             onSubmit={async (values, { setSubmitting }) => {
+              if (!accepted) {
+                showToast({
+                  type: 'error',
+                  text1: 'Hata',
+                  text2:
+                    'Devam etmek için Kullanım Koşulları ve Gizlilik Politikası’nı kabul etmelisiniz.',
+                });
+                setSubmitting(false);
+                return;
+              }
               const otherData = {
                 name: values.name,
                 surname: values.surname,
                 email: values.email,
                 role: 'user',
                 isBanned: false,
-                privacyPolicyAccepted: false,
+                privacyPolicyAccepted: true,
               };
               await handleRegister(values.email, values.password, otherData);
               setSubmitting(false);
@@ -118,79 +117,124 @@ const Register = () => {
               errors,
               isSubmitting,
             }) => (
-              <View style={styles.form}>
-                <View style={styles.row}>
-                  <View style={styles.inputContainer}>
+              <View>
+                <IconBadge name="account-plus-outline" />
+                <Text style={styles.title}>Aramıza Katılın</Text>
+                <Text style={styles.subtitle}>
+                  Peticim ailesine katılarak bir cana yuva olun veya ilan
+                  oluşturun.
+                </Text>
+
+                <View style={styles.form}>
+                  <View style={styles.row}>
                     <Input
+                      variant="pill"
                       label="İsim"
+                      customStyles={{ outerContainer: styles.rowItem }}
+                      leftIcon="account-outline"
+                      placeholder="Adınız"
+                      autoCapitalize="words"
+                      value={values.name}
                       onChangeText={handleChange('name')}
                       onBlur={handleBlur('name')}
-                      value={values.name}
-                      placeholder="İsim"
+                      error={isSubmitted ? errors.name : ''}
                     />
-                    {errors.name && isSubmitted && (
-                      <Alert withIcon={false} message={errors.name} />
-                    )}
-                  </View>
-                  <View style={styles.inputContainer}>
                     <Input
+                      variant="pill"
                       label="Soyisim"
+                      customStyles={{ outerContainer: styles.rowItem }}
+                      leftIcon="account-outline"
+                      placeholder="Soyadınız"
+                      autoCapitalize="words"
+                      value={values.surname}
                       onChangeText={handleChange('surname')}
                       onBlur={handleBlur('surname')}
-                      value={values.surname}
-                      placeholder="Soyisim"
+                      error={isSubmitted ? errors.surname : ''}
                     />
-                    {errors.surname && isSubmitted && (
-                      <Alert withIcon={false} message={errors.surname} />
-                    )}
                   </View>
-                </View>
-                <View style={styles.inputContainer}>
                   <Input
-                    label="E-posta"
-                    onChangeText={handleChange('email')}
-                    onBlur={handleBlur('email')}
-                    placeholder="ornek@mail.com"
+                    variant="pill"
+                    label="E-posta Adresi"
+                    leftIcon="email-outline"
+                    autoCapitalize="none"
+                    placeholder="ornek@email.com"
                     keyboardType="email-address"
                     value={values.email}
-                    autoCapitalize="none"
+                    onChangeText={handleChange('email')}
+                    onBlur={handleBlur('email')}
+                    error={isSubmitted ? errors.email : ''}
                   />
-                  {errors.email && isSubmitted && (
-                    <Alert withIcon={false} message={errors.email} />
-                  )}
-                </View>
-                <View style={styles.inputContainer}>
                   <Input
-                    label="Şifre"
+                    variant="pill"
+                    label="Şifre Belirleyin"
+                    leftIcon="lock-outline"
+                    placeholder="En az 6 karakter"
+                    autoCapitalize="none"
+                    secureContent
+                    maxLength={12}
+                    value={values.password}
                     onChangeText={handleChange('password')}
                     onBlur={handleBlur('password')}
-                    value={values.password}
-                    placeholder="********"
-                    maxLength={12}
-                    keyboardType="default"
-                    secureContent={true}
-                    autoCapitalize="none"
-                  />
-                  {errors.password && isSubmitted && (
-                    <Alert withIcon={false} message={errors.password} />
-                  )}
-                </View>
-                <View style={{ marginTop: 12 }}>
-                  <Button
-                    label="Kayıt Ol"
-                    onPress={() => {
-                      setIsSubmitted(true);
-                      handleSubmit();
-                    }}
-                    disabled={isSubmitting}
+                    error={isSubmitted ? errors.password : ''}
                   />
                 </View>
+
+                <View style={styles.terms}>
+                  <Checkbox
+                    variant="large"
+                    checked={accepted}
+                    onCheckChange={setAccepted}
+                    label={
+                      <Text style={styles.termsText}>
+                        <Text
+                          style={styles.termsLink}
+                          onPress={() => openLegal('terms')}
+                        >
+                          Kullanım Koşulları
+                        </Text>{' '}
+                        ve{' '}
+                        <Text
+                          style={styles.termsLink}
+                          onPress={() => openLegal('privacy')}
+                        >
+                          Gizlilik Politikası
+                        </Text>
+                        'nı okudum ve kabul ediyorum.
+                      </Text>
+                    }
+                  />
+                </View>
+
+                <Button
+                  label="Kayıt Ol"
+                  shape="pill"
+                  backgroundColor={colors.primaryLight}
+                  rightIcon={<Icon name="arrow-right" type="feather" size={20} color={colors.white} />}
+                  disabled={isSubmitting}
+                  onPress={() => {
+                    setIsSubmitted(true);
+                    handleSubmit();
+                  }}
+                />
               </View>
             )}
           </Formik>
+
+          <View style={styles.footer}>
+            <TextLink
+              text="Zaten bir hesabın var mı?"
+              linkLabel="Giriş Yap"
+              onPress={() => navigation.goBack()}
+            />
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+      <LegalModal
+        visible={legalVisible}
+        type={legalType}
+        onClose={() => setLegalVisible(false)}
+      />
+    </View>
   );
 };
 

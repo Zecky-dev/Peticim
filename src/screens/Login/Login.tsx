@@ -1,11 +1,11 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
-  Image,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
 } from 'react-native';
 import {
   useNavigation,
@@ -13,29 +13,34 @@ import {
   useFocusEffect,
   RouteProp,
 } from '@react-navigation/native';
-import { Checkbox, Input } from '@components';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Formik } from 'formik';
 import { loginValidationSchema } from '@utils/validationSchemas';
 import { showToast } from '@config/toastConfig';
 import { useAuth } from '@context/AuthContext';
 import { generateFirebaseErrorMessage } from '@firebase/helpers/generateFirebaseErrorMessage';
+import {
+  Button,
+  Icon,
+  IconBadge,
+  Input,
+  ScreenHeader,
+  TextLink,
+} from '@components';
+import colors from '@utils/colors';
 import styles from './Login.style';
 
 const Login = () => {
-  // Hooks
   const navigation =
     useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
   const route = useRoute<RouteProp<AuthStackParamList, 'Login'>>();
   const { login, refreshUserDetails } = useAuth();
 
-  // States
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [initialValues, setInitialValues] = useState({
+  const initialValues = {
     email: route.params?.prefilledEmail || '',
     password: '',
-  });
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -48,33 +53,28 @@ const Login = () => {
       await login(email, password);
       refreshUserDetails();
     } catch (error: any) {
-      if (error.code) {
-        showToast({
-          type: 'error',
-          text1: 'Hata',
-          text2: generateFirebaseErrorMessage(error.code),
-        });
-      } else {
-        showToast({
-          type: 'error',
-          text1: 'Hata',
-          text2: 'Bilinmeyen bir hata oluştu, tekrar deneyiniz.',
-        });
-      }
+      showToast({
+        type: 'error',
+        text1: 'Hata',
+        text2: error.code
+          ? generateFirebaseErrorMessage(error.code)
+          : 'Bilinmeyen bir hata oluştu, tekrar deneyiniz.',
+      });
     }
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
+      <ScreenHeader title="E-posta ile Giriş" />
       <KeyboardAvoidingView
-        style={styles.keyboardAvoidingView}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <Image
-          source={require('@assets/images/logo.png')}
-          style={styles.logo}
-        />
-        <View style={styles.loginContainer}>
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
           <Formik
             initialValues={initialValues}
             validationSchema={loginValidationSchema}
@@ -92,79 +92,88 @@ const Login = () => {
               errors,
               touched,
               isSubmitting,
-            }) => {
-              return (
+            }) => (
+              <View>
+                <IconBadge name="login" />
+                <Text style={styles.title}>Hoş Geldiniz 💜</Text>
+                <Text style={styles.subtitle}>
+                  Peticim hesabınıza giriş yaparak sevimli dostlarımızı
+                  keşfetmeye devam edin.
+                </Text>
+
                 <View style={styles.form}>
                   <Input
-                    label="E-posta"
+                    variant="pill"
+                    label="E-posta Adresi"
+                    leftIcon="email-outline"
+                    placeholder="ornek@email.com"
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    value={values.email}
                     onChangeText={handleChange('email')}
                     onBlur={handleBlur('email')}
-                    placeholder="ornek@mail.com"
-                    keyboardType="email-address"
-                    value={values.email}
                     error={
                       errors.email && touched.email && isSubmitted
                         ? errors.email
                         : ''
                     }
-                    autoCapitalize='none'
                   />
                   <Input
+                    variant="pill"
                     label="Şifre"
+                    leftIcon="lock-outline"
+                    placeholder="••••••••"
+                    secureContent
+                    maxLength={12}
+                    autoCapitalize="none"
+                    value={values.password}
                     onChangeText={handleChange('password')}
                     onBlur={handleBlur('password')}
-                    value={values.password}
-                    placeholder="********"
-                    maxLength={12}
-                    keyboardType="default"
-                    secureContent={true}
                     error={
                       errors.password && touched.password && isSubmitted
                         ? errors.password
                         : ''
                     }
-                    autoCapitalize='none'
                   />
-                  <View style={styles.actionButtons}>
-                    <TouchableOpacity
-                      activeOpacity={0.8}
-                      onPress={() => {
-                        setIsSubmitted(true);
-                        handleSubmit();
-                      }}
-                      style={styles.loginButton}
-                      disabled={isSubmitting}
-                    >
-                      <Text style={styles.loginButtonText}>Giriş Yap</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      activeOpacity={0.8}
-                      onPress={() => navigation.navigate('Register')}
-                      style={styles.registerButton}
-                    >
-                      <Text style={styles.registerButtonText}>Kayıt Ol</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      activeOpacity={0.5}
-                      style={styles.forgotPasswordButton}
-                      onPress={() =>
-                        navigation.navigate('ForgotPassword', {
-                          prefilledEmail: values.email,
-                        })
-                      }
-                    >
-                      <Text style={styles.forgotPasswordButtonText}>
-                        Şifremi Unuttum?
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
+                  <TouchableOpacity
+                    style={styles.forgot}
+                    hitSlop={8}
+                    onPress={() =>
+                      navigation.navigate('ForgotPassword', {
+                        prefilledEmail: values.email,
+                      })
+                    }
+                  >
+                    <Text style={styles.forgotText}>Şifremi Unuttum?</Text>
+                  </TouchableOpacity>
                 </View>
-              );
-            }}
+
+                <Button
+                  label="Giriş Yap"
+                  shape="pill"
+                  backgroundColor={colors.primaryStrong}
+                  rightIcon={<Icon name="arrow-right" type="feather" size={20} color={colors.white} />}
+                  disabled={isSubmitting}
+                  onPress={() => {
+                    setIsSubmitted(true);
+                    handleSubmit();
+                  }}
+                />
+              </View>
+            )}
           </Formik>
-        </View>
+
+          <View style={styles.footer}>
+            <TextLink
+              text="Henüz bir hesabın yok mu?"
+              linkLabel="Kayıt Ol"
+              chevron
+              onPress={() => navigation.navigate('Register')}
+            />
+          </View>
+        </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 };
 

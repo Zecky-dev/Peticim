@@ -1,25 +1,34 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
-import { Input, Button, CircleButton } from '@components';
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-import styles from './ForgotPassword.style';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { useAuth } from '@context/AuthContext';
 import { isValidEmail, isEmpty } from '@utils/basicValidations';
 import { showToast } from '@config/toastConfig';
 import { generateFirebaseErrorMessage } from '@firebase/helpers/generateFirebaseErrorMessage';
+import {
+  Button,
+  Icon,
+  IconBadge,
+  Input,
+  ScreenHeader,
+  TextLink,
+} from '@components';
+import colors from '@utils/colors';
+import styles from './ForgotPassword.style';
 
 const ForgotPassword = () => {
   const route = useRoute<RouteProp<AuthStackParamList, 'ForgotPassword'>>();
   const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
-  const [email, setEmail] = useState(route.params.prefilledEmail || '');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState(route.params?.prefilledEmail || '');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const { passwordReset } = useAuth();
+
+  const validate = (value: string) => {
+    if (isEmpty(value)) return 'E-posta alanı boş bırakılamaz.';
+    if (!isValidEmail(value)) return 'Lütfen geçerli bir e-posta adresi girin.';
+    return '';
+  };
+  const error = validate(email);
 
   const handleForgotPassword = async () => {
     setIsSubmitted(true);
@@ -34,64 +43,57 @@ const ForgotPassword = () => {
         duration: 'long',
       });
       navigation.goBack();
-    } catch (error: any) {
-      console.error('HANDLE_FORGOT_PASSWORD_ERROR', error);
-      if (error.code) {
-        showToast({
-          type: 'error',
-          text1: 'Hata',
-          text2: generateFirebaseErrorMessage(error.code),
-        });
-      } else {
-        showToast({
-          type: 'error',
-          text1: 'Hata',
-          text2: 'Bilinmeyen bir hata oluştu, tekrar deneyiniz.',
-        });
-      }
-    }
-  };
-
-  const onEmailChange = (value: string) => {
-    setEmail(value);
-    if (isEmpty(value)) {
-      setError('E-posta alanı boş bırakılamaz.');
-    } else if (!isValidEmail(value)) {
-      setError('Lütfen geçerli bir e-posta adresi girin.');
-    } else {
-      setError('');
+    } catch (e: any) {
+      showToast({
+        type: 'error',
+        text1: 'Hata',
+        text2: e.code
+          ? generateFirebaseErrorMessage(e.code)
+          : 'Bilinmeyen bir hata oluştu, tekrar deneyiniz.',
+      });
     }
   };
 
   return (
-    <SafeAreaView edges={['bottom']} style={styles.container}>
-      <View
-        style={[
-          styles.backButtonContainer,
-          { top: insets.top + 16, left: insets.left + 16 },
-        ]}
-      >
-        <CircleButton iconSize={36} />
+    <View style={styles.container}>
+      <ScreenHeader title="Şifremi Unuttum" />
+      <View style={styles.body}>
+        <IconBadge name="lock-reset" />
+        <Text style={styles.title}>Şifrenizi mi Unuttunuz?</Text>
+        <Text style={styles.subtitle}>
+          Kayıtlı e-posta adresinizi girin, size şifrenizi sıfırlamanız için
+          güvenli bir bağlantı gönderelim.
+        </Text>
+        <View style={styles.form}>
+          <Input
+            variant="pill"
+            label="E-posta Adresi"
+            leftIcon="email-outline"
+            autoCapitalize="none"
+            placeholder="ornek@email.com"
+            keyboardType="email-address"
+            value={email}
+            onChangeText={setEmail}
+            error={isSubmitted ? error : ''}
+          />
+          <Button
+            label="Sıfırlama Bağlantısı Gönder"
+            shape="pill"
+            backgroundColor={colors.primaryLight}
+            rightIcon={<Icon name="arrow-right" type="feather" size={20} color={colors.white} />}
+            onPress={handleForgotPassword}
+          />
+        </View>
       </View>
-      <View style={styles.forgotPasswodForm}>
-        <Text style={styles.forgotPasswordText}>Şifremi Unuttum</Text>
-        <Input
-          label="E-posta Adresi"
-          value={email}
-          onChangeText={val => onEmailChange(val)}
-          placeholder="ornek@gmail.com"
-          error={isSubmitted ? error : ''}
-          keyboardType="email-address"
-        />
-        <Button
-          label="Şifremi Sıfırla"
-          onPress={() => {
-            setIsSubmitted(true);
-            handleForgotPassword();
-          }}
+      <View style={styles.footer}>
+        <TextLink
+          text="Giriş ekranına dönmek için"
+          linkLabel="Giriş Yap"
+          chevron
+          onPress={() => navigation.goBack()}
         />
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
 

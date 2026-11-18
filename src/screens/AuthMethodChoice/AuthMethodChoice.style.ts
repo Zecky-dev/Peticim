@@ -2,12 +2,12 @@ import { StyleSheet } from 'react-native';
 import colors from '@utils/colors';
 
 // Bu ekrana özgü renkler
-export const GOOGLE_RED = '#EA4335';
 const SCREEN_BACKGROUND = '#FAF7FF';
 const PILL_BACKGROUND = '#F1E8FF';
 const PILL_BORDER = '#E6D8FB';
 
 export default StyleSheet.create({
+  googleIcon: { width: 20, height: 20, resizeMode: 'contain' },
   container: { flex: 1, backgroundColor: SCREEN_BACKGROUND },
   content: {
     flex: 1,

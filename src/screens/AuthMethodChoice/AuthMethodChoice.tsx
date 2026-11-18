@@ -8,7 +8,7 @@ import { LegalDocType } from '@components/LegalModal';
 import { useAuth } from '@context/AuthContext';
 import { isAppleSignInSupported } from '@firebase/authService';
 import colors from '@utils/colors';
-import styles, { GOOGLE_RED } from './AuthMethodChoice.style';
+import styles from './AuthMethodChoice.style';
 
 const AuthMethodChoice = () => {
   const navigation =
@@ -43,20 +43,6 @@ const AuthMethodChoice = () => {
         <Text style={styles.headingSub}>Devam etmek için hesabınızı bağlayın</Text>
 
         <View style={styles.buttons}>
-          <Button
-            label="Google ile Devam Et"
-            backgroundColor={colors.white}
-            labelColor={colors.textPrimary}
-            additionalStyles={{
-              container: styles.socialButton,
-              label: styles.socialLabel,
-            }}
-            icon={
-              <Icon name="logo-google" type="ion" size={20} color={GOOGLE_RED} />
-            }
-            onPress={googleLogin}
-          />
-
           {Platform.OS === 'ios' && isAppleSignInSupported() && (
             <Button
               label="Apple ile Devam Et"
@@ -71,6 +57,23 @@ const AuthMethodChoice = () => {
               onPress={appleLogin}
             />
           )}
+
+          <Button
+            label="Google ile Devam Et"
+            backgroundColor={colors.white}
+            labelColor={colors.textPrimary}
+            additionalStyles={{
+              container: styles.socialButton,
+              label: styles.socialLabel,
+            }}
+            icon={
+              <Image
+                source={require('@assets/images/google_logo.png')}
+                style={styles.googleIcon}
+              />
+            }
+            onPress={googleLogin}
+          />
 
           <Button
             label="E-posta ile Giriş Yap"

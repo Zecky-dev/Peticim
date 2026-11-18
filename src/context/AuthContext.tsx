@@ -8,6 +8,7 @@ import { User } from 'types/global';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import {
   googleSignIn,
+  appleSignIn,
   resetPassword,
   signInUser,
   signUpUser,
@@ -27,6 +28,7 @@ interface AuthContextType {
   logout: () => Promise<void>;
   passwordReset: (email: string) => Promise<void>;
   googleLogin: () => Promise<void>;
+  appleLogin: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -117,6 +119,22 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
     }
   };
 
+  const appleLogin = async () => {
+    try {
+      // Google'daki gibi: yükleniyor modalı Apple penceresiyle çakışmasın.
+      await appleSignIn(showLoading);
+
+      const loggedInUser = auth.currentUser;
+      if (loggedInUser) {
+        await refreshUserDetails(loggedInUser.uid);
+      }
+    } catch (error) {
+      console.error('APPLE_LOGIN_ERROR:', error);
+    } finally {
+      hideLoading();
+    }
+  };
+
   const refreshUserDetails = async (uidToRefresh?: string) => {
     const currentUid = uidToRefresh || user?.uid;
     if (!currentUid) return;
@@ -145,6 +163,7 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
     logout,
     passwordReset,
     googleLogin,
+    appleLogin,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

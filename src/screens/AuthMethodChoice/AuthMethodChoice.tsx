@@ -6,7 +6,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Button, Icon, LegalModal } from '@components';
 import { LegalDocType } from '@components/LegalModal';
 import { useAuth } from '@context/AuthContext';
-import { showToast } from '@config/toastConfig';
+import { isAppleSignInSupported } from '@firebase/authService';
 import colors from '@utils/colors';
 import styles, { GOOGLE_RED } from './AuthMethodChoice.style';
 
@@ -15,22 +15,13 @@ const AuthMethodChoice = () => {
     useNavigation<
       NativeStackNavigationProp<AuthStackParamList, 'AuthMethodChoice'>
     >();
-  const { googleLogin } = useAuth();
+  const { googleLogin, appleLogin } = useAuth();
   const [legalVisible, setLegalVisible] = useState(false);
   const [legalType, setLegalType] = useState<LegalDocType>('terms');
 
   const openLegal = (type: LegalDocType) => {
     setLegalType(type);
     setLegalVisible(true);
-  };
-
-  const handleApple = () => {
-    // TODO: Apple Sign-In entegrasyonu (@invertase/react-native-apple-authentication)
-    showToast({
-      type: 'info',
-      text1: 'Yakında',
-      text2: 'Apple ile giriş çok yakında aktif olacak.',
-    });
   };
 
   return (
@@ -66,7 +57,7 @@ const AuthMethodChoice = () => {
             onPress={googleLogin}
           />
 
-          {Platform.OS === 'ios' && (
+          {Platform.OS === 'ios' && isAppleSignInSupported() && (
             <Button
               label="Apple ile Devam Et"
               backgroundColor={colors.textPrimary}
@@ -77,7 +68,7 @@ const AuthMethodChoice = () => {
               icon={
                 <Icon name="logo-apple" type="ion" size={22} color={colors.white} />
               }
-              onPress={handleApple}
+              onPress={appleLogin}
             />
           )}
 

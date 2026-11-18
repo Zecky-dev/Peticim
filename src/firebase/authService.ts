@@ -1,6 +1,7 @@
 import {
   createUserWithEmailAndPassword,
   FirebaseAuthTypes,
+  AppleAuthProvider,
   GoogleAuthProvider,
   signInWithEmailAndPassword,
   updateProfile,
@@ -23,6 +24,7 @@ import {
   isErrorWithCode,
   statusCodes,
 } from '@react-native-google-signin/google-signin';
+import { appleAuth } from '@invertase/react-native-apple-authentication';
 import * as Sentry from '@sentry/react-native';
 
 const saveUserDataToFirebase = async (
@@ -224,5 +226,66 @@ export const googleSignIn = async (onAccountSelected?: () => void) => {
       });
       throw error;
     }
+  }
+};
+
+/** Apple ile giriş bu cihazda kullanılabilir mi (iOS 13+). */
+export const isAppleSignInSupported = () => appleAuth.isSupported;
+
+/**
+ * @param onAccountSelected Apple penceresi kapanıp kimlik doğrulandıktan sonra çağrılır;
+ * yükleniyor göstergesi bu noktadan önce açılmamalı (iOS iki sunumu aynı anda açamaz).
+ */
+export const appleSignIn = async (onAccountSelected?: () => void) => {
+  try {
+    // nonce kütüphane tarafından üretilir; Firebase doğrulaması için aynısı geri gönderilir.
+    const response = await appleAuth.performRequest({
+      requestedOperation: appleAuth.Operation.LOGIN,
+      requestedScopes: [appleAuth.Scope.EMAIL, appleAuth.Scope.FULL_NAME],
+    });
+    const { identityToken, nonce, fullName } = response;
+    if (!identityToken) {
+      throw new Error('Apple kimlik belirteci alınamadı.');
+    }
+    onAccountSelected?.();
+
+    const credential = AppleAuthProvider.credential(identityToken, nonce);
+    const user = (await auth.signInWithCredential(credential)).user;
+    const userDocRef = doc(db, 'Users', user.uid);
+    const userDocSnap = await getDoc(userDocRef);
+    const fcmToken = await getFcmTokenService();
+
+    if (!userDocSnap.exists()) {
+      // Apple adı ve soyadı yalnızca ilk girişte verir.
+      await setDoc(userDocRef, {
+        name: fullName?.givenName ?? '',
+        surname: fullName?.familyName ?? '',
+        email: user.email,
+        isBanned: false,
+        createdAt: serverTimestamp(),
+        role: 'user',
+        fcmToken,
+        privacyPolicyAccepted: true,
+        privacyPolicyAcceptedAt: serverTimestamp(),
+      });
+    } else {
+      await setDoc(
+        userDocRef,
+        { lastLoginAt: serverTimestamp(), fcmToken },
+        { merge: true },
+      );
+    }
+  } catch (error: any) {
+    if (error?.code === appleAuth.Error.CANCELED) return;
+    Sentry.withScope(scope => {
+      scope.setTag('function', 'appleSignIn');
+      Sentry.captureException(error);
+    });
+    console.error('APPLE_SIGN_IN_ERROR:', error?.code, error?.message);
+    showToast({
+      type: 'error',
+      text1: 'Apple ile giriş yapılamadı',
+      text2: 'Lütfen tekrar deneyin.',
+    });
   }
 };

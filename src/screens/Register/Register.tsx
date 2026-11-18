@@ -143,7 +143,7 @@ const Register = () => {
                       variant="pill"
                       label="Soyisim"
                       customStyles={{ outerContainer: styles.rowItem }}
-                      leftIcon="account-outline"
+                      leftIcon="account-details-outline"
                       placeholder="Soyadınız"
                       autoCapitalize="words"
                       value={values.surname}

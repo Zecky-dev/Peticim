@@ -12,3 +12,8 @@ export {default as HeaderLogo} from './HeaderLogo';
 export {default as InformationBox} from './InformationBox';
 export {default as ChipCard} from './ChipCard';
 export {default as UpdateModal} from './UpdateModal';
+export {default as AppModal} from './AppModal';
+export {default as LegalModal} from './LegalModal';
+export {default as ScreenHeader} from './ScreenHeader';
+export {default as IconBadge} from './IconBadge';
+export {default as TextLink} from './TextLink';

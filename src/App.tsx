@@ -34,14 +34,13 @@ import {
   NearAdoptions,
   OnBoarding,
   AuthMethodChoice,
-  PrivacyPolicy,
 } from '@screens';
 import {
   HeaderLogo,
   Icon,
   UpdateModal,
 } from '@components';
-import { SENTRY_DSN } from '@env';
+import { SENTRY_DSN, GOOGLE_WEB_CLIENT_ID } from '@env';
 
 import LoadingProvider from '@context/LoadingContext';
 import AuthProvider, { useAuth } from '@context/AuthContext';
@@ -247,15 +246,8 @@ function AppStack() {
   );
 }
 
-// 🆕 Gizlilik Sözleşmesi ekranı için Stack Navigator'ı tanımlayın
-const PrivacyPolicyStack = () => (
-  <Stack.Navigator screenOptions={{ headerShown: false }}>
-    <Stack.Screen name="PrivacyPolicyScreen" component={PrivacyPolicy} />
-  </Stack.Navigator>
-);
-
 const RootNavigator = () => {
-  const { user, requiresPrivacyPolicyAcceptance } = useAuth();
+  const { user } = useAuth();
   const {
     isUpdateRequired,
     isUpdateAvailable,
@@ -349,12 +341,7 @@ const RootNavigator = () => {
     return <AuthStack />;
   }
 
-  // 4️⃣ Gizlilik sözleşmesi ekranı
-  if (requiresPrivacyPolicyAcceptance) {
-    return <PrivacyPolicyStack />;
-  }
-
-  // 5️⃣ Ana uygulama
+  // 4️⃣ Ana uygulama
   return <AppStack />;
 };
 
@@ -388,8 +375,7 @@ const App = () => {
   // INIT HELPER FUNCTIONS
   const configureGoogleSignIn = () => {
     GoogleSignin.configure({
-      webClientId:
-        '916856486435-5a8hal6o9hlq5vfgc210lbilsvrllncj.apps.googleusercontent.com',
+      webClientId: GOOGLE_WEB_CLIENT_ID,
       offlineAccess: false,
     });
   };

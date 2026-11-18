@@ -21,7 +21,6 @@ interface AuthContextType {
   user: FirebaseAuthTypes.User | null;
   userDetails: User | null;
   refreshUserDetails: () => void;
-  requiresPrivacyPolicyAcceptance: boolean;
   initializing: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, otherData: any) => Promise<void>;
@@ -36,8 +35,6 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
   const [user, setUser] = useState<FirebaseAuthTypes.User | null>(null);
   const [userDetails, setUserDetails] = useState<User | null>(null);
   const [initializing, setInitializing] = useState(true);
-  const [requiresPrivacyPolicyAcceptance, setRequiresPrivacyPolicyAcceptance] =
-    useState(false);
   const { showLoading, hideLoading } = useLoading();
 
   // 🔹 Auth değişimlerini dinle
@@ -48,7 +45,6 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
       } else {
         setUser(null);
         setUserDetails(null);
-        setRequiresPrivacyPolicyAcceptance(false);
       }
       if (initializing) setInitializing(false);
     });
@@ -130,14 +126,12 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
       if (snap.exists()) {
         const data = snap.data() as User;
         setUserDetails({ ...data, id: snap.id });
-        setRequiresPrivacyPolicyAcceptance(data.privacyPolicyAccepted !== true);
       } else if (!uidToRefresh) {
         console.warn(`User document not found for UID: ${currentUid}`);
       }
     } catch (error) {
       console.error('Refresh user details error:', error);
       setUserDetails(null);
-      setRequiresPrivacyPolicyAcceptance(false);
     }
   };
 
@@ -151,7 +145,6 @@ const AuthProvider = ({ children }: AuthProviderProps) => {
     logout,
     passwordReset,
     googleLogin,
-    requiresPrivacyPolicyAcceptance,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

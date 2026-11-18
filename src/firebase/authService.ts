@@ -34,6 +34,7 @@ const saveUserDataToFirebase = async (
     await setDoc(doc(db, 'Users', uid), {
       email,
       ...otherData,
+      privacyPolicyAcceptedAt: serverTimestamp(),
       createdAt: serverTimestamp(),
     });
   } catch (error: any) {
@@ -159,31 +160,6 @@ export const updateFCMToken = async (
   }
 };
 
-export const acceptPrivacyPolicy = async (userId: string) => {
-  if (!userId) {
-    console.error('acceptPrivacyPolicy: userId is missing');
-    return;
-  }
-  try {
-    const userDocRef = doc(db, 'Users', userId);
-    await updateDoc(userDocRef, {
-      privacyPolicyAccepted: true,
-      privacyPolicyAcceptedAt: serverTimestamp(),
-    });
-  } catch (error: any) {
-    Sentry.withScope(scope => {
-      scope.setTag('function', 'acceptPrivacyPolicy');
-      scope.setExtra('userId', userId);
-      Sentry.captureException(error);
-    });
-    showToast({
-      type: 'error',
-      text1: 'Hata',
-      text2: 'Gizlilik sözleşmesini kabul ederken bir hata oluştu.',
-    });
-  }
-};
-
 export const googleSignIn = async () => {
   try {
     await GoogleSignin.hasPlayServices();
@@ -211,7 +187,8 @@ export const googleSignIn = async () => {
         createdAt: serverTimestamp(),
         role: 'user',
         fcmToken,
-        privacyPolicyAccepted: false,
+        privacyPolicyAccepted: true,
+        privacyPolicyAcceptedAt: serverTimestamp(),
       });
     } else {
       await setDoc(
@@ -224,11 +201,16 @@ export const googleSignIn = async () => {
     if (isErrorWithCode(error)) {
       switch (error.code) {
         case statusCodes.IN_PROGRESS:
-          break;
-        case statusCodes.PLAY_SERVICES_NOT_AVAILABLE:
+        case statusCodes.SIGN_IN_CANCELLED:
           break;
         default:
-          break;
+          console.error('GOOGLE_SIGN_IN_ERROR:', error.code, error.message);
+          Sentry.captureException(error);
+          showToast({
+            type: 'error',
+            text1: 'Google ile giriş yapılamadı',
+            text2: `${error.code}: ${error.message}`,
+          });
       }
     } else {
       Sentry.withScope(scope => {

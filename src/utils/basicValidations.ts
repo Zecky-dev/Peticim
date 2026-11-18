@@ -84,3 +84,7 @@ export const isEqual = (value: any, other: any) => {
 
   return true;
 }
+
+/** Apple "E-postamı gizle" seçildiğinde verilen yönlendirme (relay) adresi mi? */
+export const isPrivateRelayEmail = (email?: string | null) =>
+  !!email && email.toLowerCase().endsWith('@privaterelay.appleid.com');

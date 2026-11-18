@@ -31,11 +31,6 @@ export default StyleSheet.create({
     fontFamily: 'Comfortaa-Bold',
     fontSize: 20,
   },
-  email: {
-    color: colors.black_50,
-    fontFamily: 'Comfortaa-Bold',
-    fontSize: 16, 
-  },
   profileButton: {
     backgroundColor: colors.primary,
     padding: 12,

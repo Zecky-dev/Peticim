@@ -19,6 +19,7 @@ import { showToast } from '@config/toastConfig';
 import { getAppVersion } from '@utils/appVersion';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
+import ProfileEmail from './components/ProfileEmail';
 import styles from './Profile.style';
 import colors from '@utils/colors';
 
@@ -123,7 +124,7 @@ const Profile = () => {
         <Text style={styles.nameSurname}>
           {userDetails?.name} {userDetails?.surname}
         </Text>
-        <Text style={styles.email}>{userDetails?.email}</Text>
+        <ProfileEmail email={userDetails?.email} />
       </View>
 
       <View style={styles.profileButtons}>

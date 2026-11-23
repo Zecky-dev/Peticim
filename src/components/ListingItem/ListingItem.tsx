@@ -1,99 +1,163 @@
-import React, { useState } from 'react';
-import { View, Text, Image, TouchableOpacity } from 'react-native';
+import React, { useRef } from 'react';
+import { Animated, Pressable, View, Text } from 'react-native';
 import styles from './ListingItem.style';
 import Icon from '@components/Icon';
+import FittedImage from '@components/FittedImage';
 import colors from '@utils/colors';
 
 import moment from 'moment';
 import 'moment/locale/tr';
 
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { toggleFavorite } from '@firebase/listingService';
-import { useAuth } from '@context/AuthContext';
-import { ListingItem as ListingItemType } from '../../types/global';
+import type { ListingItem as ListingItemType } from 'types/listing';
+import type { AppNavigation } from 'types/navigation';
 
 type ListingItemProps = {
   data: ListingItemType;
-  favorited: boolean;
 };
 
-const ListingItem = ({ data, favorited }: ListingItemProps) => {
-  const navigation =
-    useNavigation<
-      NativeStackNavigationProp<AdoptionStackParamList, 'AdoptionDetails'>
-    >();
-  const { user } = useAuth();
+const ListingItem = ({ data }: ListingItemProps) => {
+  const navigation = useNavigation<AppNavigation>();
 
-  // Formats date
-  const formattedDate = () => {
-    const formattedDate = moment(data.createdAt.toDate()).format(
-      'YYYY-MM-DD HH:mm:ss',
-    );
-    return moment(formattedDate).fromNow();
-  };
+  // Dokununca kart hafifçe küçülür, bırakınca yaylanarak yerine döner; sonra detay açılır.
+  const scale = useRef(new Animated.Value(1)).current;
+  const pressTo = (to: number, bouncy: boolean) =>
+    bouncy
+      ? Animated.spring(scale, {
+          toValue: to,
+          friction: 4,
+          tension: 220,
+          useNativeDriver: true,
+        }).start()
+      : Animated.timing(scale, {
+          toValue: to,
+          duration: 90,
+          useNativeDriver: true,
+        }).start();
 
-  const navigateToAdoptionDetails = () => {
-    navigation.navigate('AdoptionDetails', { data });
-  };
+  if (!data) return null;
 
-  if (data) {
-    return (
-      <TouchableOpacity
-        onPress={navigateToAdoptionDetails}
-        style={styles.container}
-        activeOpacity={0.8}
-      >
-        <Image source={{ uri: data.images[0].url }} style={styles.image} />
+  const timeAgo = moment(data.createdAt.toDate()).fromNow();
+  const isMale = data.gender === 'male';
+  const isResolved = data.status === 'resolved';
+  const hasGender = data.gender === 'male' || data.gender === 'female';
 
-        <View style={styles.rightContainer}>
-          <View style={styles.rightContainerTop}>
-            <View style={styles.rightContainerTopLeft}>
-              <Text style={styles.animalType}>
-                {data.animalType} - {data.animalBreed}
-              </Text>
-              <Text style={styles.title}>{data.title}</Text>
+  return (
+    <Pressable
+      onPressIn={() => pressTo(0.97, false)}
+      onPressOut={() => pressTo(1, true)}
+      onPress={() =>
+        setTimeout(() => navigation.navigate('AdoptionDetails', { data }), 90)
+      }
+    >
+    <Animated.View style={[styles.container, { transform: [{ scale }] }]}>
+      <View style={isResolved ? styles.dim : undefined}>
+      <View style={styles.imageContainer}>
+        <FittedImage uri={data.images[0].url} />
+        <View
+          style={[
+            styles.typeBadge,
+            data.listingType === 'lost' && { backgroundColor: colors.error },
+          ]}
+        >
+          <Icon
+            name={data.listingType === 'lost' ? 'magnify' : 'hand-heart'}
+            size={14}
+            color={colors.white}
+          />
+          <Text style={styles.typeBadgeText}>
+            {data.listingType === 'lost' ? 'Kayıp' : 'Sahiplendirme'}
+          </Text>
+        </View>
+        {data.status !== 'pending' && (
+          <View style={styles.viewsPill}>
+            <Icon name="eye-outline" size={14} color={colors.white} />
+            <Text style={styles.viewsText}>{data.views ?? 0}</Text>
+          </View>
+        )}
+        <View style={styles.locationPill}>
+          <Icon
+            name="map-marker-outline"
+            size={14}
+            color={colors.primaryStrong}
+          />
+          <Text style={styles.locationText}>
+            {data.address.district
+              ? `${data.address.district}, ${data.address.city}`
+              : data.address.city}
+          </Text>
+        </View>
+      </View>
 
-              <View style={{ ...styles.ageContainer, gap: data.age ? 4 : 0 }}>
-                <View style={styles.ageIconContainer}>
-                  <Icon
-                    name={data.age ? 'altimeter' : 'question'}
-                    type={data.age ? 'material-community' : 'antdesign'}
-                    size={data.age ? 12 : 16}
-                    color={colors.black_50}
-                  />
-                </View>
-                <Text style={styles.age}>
-                  {data.age ? `${data.age} yaşında` : 'Yaşı Bilinmiyor'}
+      <View style={styles.body}>
+        <View style={styles.titleRow}>
+          <Text style={styles.title} numberOfLines={1}>
+            {data.title}
+          </Text>
+          {hasGender && (
+            <View
+              style={[
+                styles.genderBadge,
+                {
+                  backgroundColor: isMale ? colors.maleSoft : colors.femaleSoft,
+                },
+              ]}
+            >
+              <Icon
+                name={isMale ? 'gender-male' : 'gender-female'}
+                size={15}
+                color={isMale ? colors.male : colors.female}
+              />
+            </View>
+          )}
+        </View>
+        <Text style={styles.breed} numberOfLines={1}>
+          {[data.animalType, data.animalBreed].filter(Boolean).join(' - ')}
+        </Text>
+        <Text style={styles.description} numberOfLines={2}>
+          {data.description}
+        </Text>
+
+        <View style={styles.footer}>
+          <View style={styles.chips}>
+            {data.vaccinated === true && (
+              <View
+                style={[styles.chip, { backgroundColor: colors.successSoft }]}
+              >
+                <Icon name="needle" size={13} color="#0F7A3A" />
+                <Text style={[styles.chipText, { color: '#0F7A3A' }]}>
+                  Aşıları Tam
                 </Text>
               </View>
-            </View>
-            <View style={{ gap: 6 }}>
-              <View style={styles.infoRow}>
-                <Icon
-                  name="location-outline"
-                  size={16}
-                  color={colors.black}
-                  type="ion"
-                />
-                <Text style={styles.infoValue}>{data.address.city}</Text>
+            )}
+            {data.sterilized === true && (
+              <View style={[styles.chip, { backgroundColor: colors.infoSoft }]}>
+                <Icon name="medical-bag" size={13} color="#0B63B8" />
+                <Text style={[styles.chipText, { color: '#0B63B8' }]}>
+                  Kısırlaştırılmış
+                </Text>
               </View>
-              <View style={styles.infoRow}>
-                <Icon
-                  name="time-outline"
-                  size={16}
-                  color={colors.black}
-                  type="ion"
-                />
-                <Text style={styles.infoValue}>{formattedDate()}</Text>
-              </View>
-            </View>
+            )}
           </View>
-
+          <View style={styles.time}>
+            <Icon name="clock-outline" size={13} color={colors.iconMuted} />
+            <Text style={styles.timeText}>{timeAgo}</Text>
+          </View>
         </View>
-      </TouchableOpacity>
-    );
-  }
+      </View>
+      </View>
+      {isResolved && (
+        <View pointerEvents="none" style={styles.stampWrap}>
+          <View style={styles.stamp}>
+            <Text style={styles.stampText}>
+              {data.listingType === 'lost' ? 'Bulundu' : 'Sahiplendirildi'}
+            </Text>
+          </View>
+        </View>
+      )}
+    </Animated.View>
+    </Pressable>
+  );
 };
 
 export default ListingItem;

@@ -1,0 +1,60 @@
+import { StyleSheet } from 'react-native';
+import colors from '@utils/colors';
+
+export default StyleSheet.create({
+  modal: { margin: 0, justifyContent: 'flex-end' },
+  sheet: {
+    backgroundColor: colors.white,
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    paddingHorizontal: 24,
+    paddingTop: 10,
+    alignItems: 'center',
+    gap: 10,
+  },
+  grabber: {
+    width: 44,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: '#D5D9E6',
+    marginBottom: 6,
+  },
+  close: {
+    position: 'absolute',
+    top: 18,
+    right: 20,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.inputBackground,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 14,
+  },
+  title: {
+    fontFamily: 'Comfortaa-Bold',
+    fontWeight: '700',
+    fontSize: 17,
+    textAlign: 'center',
+    color: colors.textPrimary,
+    marginTop: 6,
+  },
+  message: {
+    fontFamily: 'Comfortaa-Medium',
+    fontWeight: '500',
+    fontSize: 13,
+    lineHeight: 20,
+    textAlign: 'center',
+    color: colors.textSecondary,
+    marginBottom: 8,
+  },
+  confirm: { alignSelf: 'stretch', height: 52, shadowOpacity: 0, elevation: 0 },
+  cancel: { alignSelf: 'stretch', height: 52, borderRadius: 26 },
+});

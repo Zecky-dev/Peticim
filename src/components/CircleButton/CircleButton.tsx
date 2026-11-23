@@ -2,11 +2,12 @@ import { TouchableOpacity, ViewStyle } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import colors from '@utils/colors';
 import Icon from '@components/Icon';
+import type { IconNames } from '@components/Icon/Icon';
 
 interface CircleButtonProps {
   onPress?: () => void;
   iconName?: string;
-  iconType?: string;
+  iconType?: IconNames;
   iconColor?: string;
   iconSize?: number;
   size?: number;

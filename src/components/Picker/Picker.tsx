@@ -9,23 +9,28 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
-import Modal from 'react-native-modal';
+import AppModal from '@components/AppModal';
+import type { PickerItem } from 'types/common';
 import styles from './Picker.style';
 import Icon from '@components/Icon';
 import colors from '@utils/colors';
 import Alert from '@components/Alert';
 
-type PickerItem = {
-  label: string;
-  value: string | number;
-};
 
 type PickerProps = {
   label: string;
+  /** 'pill': açık zeminli, yuvarlak ve ikonlu görünüm. */
+  variant?: 'default' | 'pill';
+  /** Solda gösterilen ikon (material-community adı); yalnızca 'pill' görünümünde. */
+  leftIcon?: string;
+  /** Etiketi gizler (alanın üstünde başka bir başlık varsa). */
+  hideLabel?: boolean;
   items: PickerItem[];
-  value?: string | number | null;
+  value?: string | null;
   error?: string;
-  onSelect: (value: any) => void;
+  /** Etkin değilken dokunulamaz ve soluk görünür. */
+  disabled?: boolean;
+  onSelect: (item: PickerItem) => void;
   additionalStyles?: {
     pickerContainer?: ViewStyle;
     pickerButton?: ViewStyle;
@@ -37,12 +42,17 @@ type PickerProps = {
 
 const Picker = ({
   label,
+  variant = 'default',
+  leftIcon,
+  hideLabel = false,
   items,
   value,
   error,
+  disabled = false,
   onSelect,
   additionalStyles,
 }: PickerProps) => {
+  const isPill = variant === 'pill';
   const [pickerModalVisible, setPickerModalVisible] = useState(false);
   const [searchText, setSearchText] = useState('');
   const selectedItem = items.find(item => item.value === value);
@@ -57,20 +67,34 @@ const Picker = ({
     <>
       <View style={styles.pickerButtonContainer}>
         <View style={[styles.pickerContainer, additionalStyles?.pickerContainer]}>
-          <Text style={[styles.pickerLabel, additionalStyles?.pickerLabel]}>{label}</Text>
+          {!hideLabel && (
+            <Text style={[styles.pickerLabel, additionalStyles?.pickerLabel]}>{label}</Text>
+          )}
           <Pressable
+            disabled={disabled}
             onPress={() => setPickerModalVisible(true)}
-            style={[styles.pickerButton, additionalStyles?.pickerButton]}
+            style={[
+              disabled && { opacity: 0.45 },
+              styles.pickerButton,
+              isPill && styles.pillButton,
+              additionalStyles?.pickerButton,
+            ]}
           >
+            {isPill && !!leftIcon && (
+              <Icon name={leftIcon} size={22} color={colors.primaryStrong} />
+            )}
             <Text
               style={[
                 styles.pickerButtonText,
+                isPill && styles.pillButtonText,
                 additionalStyles?.pickerButtonText,
                 !value && { color: colors.black_50 },
               ]}
             >
               {selectedItem
                 ? selectedItem.label
+                : isPill && !hideLabel
+                ? 'Seçiniz'
                 : `Lütfen ${label.toLowerCase()} seçiniz..`}
             </Text>
             <Icon
@@ -84,51 +108,66 @@ const Picker = ({
         {error && <Alert withIcon={false} message={error} />}
       </View>
 
-      <Modal
-        isVisible={pickerModalVisible}
-        style={styles.pickerModalContainer}
-        onBackdropPress={() => setPickerModalVisible(false)}
-        onBackButtonPress={() => setPickerModalVisible(false)}
-        animationIn="fadeIn"
-        animationOut="fadeOut"
-        backdropTransitionOutTiming={1}
-        hideModalContentWhileAnimating={false}
+      <AppModal
+        visible={pickerModalVisible}
+        onClose={() => {
+          setPickerModalVisible(false);
+          setSearchText('');
+        }}
+        title={label}
+        scrollable={false}
+        height="72%"
+        centerTitle
       >
-        <View style={styles.pickerContentContainer}>
-          {/* 🔍 Arama inputu */}
-          <View style={styles.searchContainer}>
-            <Icon name="search" type="ion" size={18} color={colors.black_50} />
-            <TextInput
-              placeholder={`${label} ara...`}
-              value={searchText}
-              onChangeText={setSearchText}
-              style={styles.searchInput}
-              placeholderTextColor={colors.black_50}
-            />
-          </View>
+        <View style={styles.searchContainer}>
+          <Icon name="magnify" size={20} color={colors.primaryStrong} />
+          <TextInput
+            placeholder={`${label} ara...`}
+            value={searchText}
+            onChangeText={setSearchText}
+            style={styles.searchInput}
+            placeholderTextColor={colors.placeholder}
+          />
+        </View>
 
-          <FlatList
-            data={filteredItems}
-            keyExtractor={(_, i) => i.toString()}
-            ItemSeparatorComponent={() => <View style={styles.separator} />}
-            renderItem={({ item }) => (
+        <FlatList
+          data={filteredItems}
+          keyExtractor={(_, i) => i.toString()}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
+          ListEmptyComponent={
+            <Text style={styles.emptyText}>Sonuç bulunamadı.</Text>
+          }
+          renderItem={({ item }) => {
+            const selected = item.value === value;
+            return (
               <TouchableOpacity
-                style={styles.pickerModalItem}
+                activeOpacity={0.7}
+                style={[styles.pickerModalItem, selected && styles.pickerModalItemSelected]}
                 onPress={() => {
                   onSelect(item);
                   setPickerModalVisible(false);
                   setSearchText('');
                 }}
               >
-                <Text style={styles.pickerModalItemText}>{item.label}</Text>
+                <Text
+                  style={[
+                    styles.pickerModalItemText,
+                    selected && styles.pickerModalItemTextSelected,
+                  ]}
+                  numberOfLines={1}
+                >
+                  {item.label}
+                </Text>
+                {selected && (
+                  <Icon name="check-circle" size={20} color={colors.primaryLight} />
+                )}
               </TouchableOpacity>
-            )}
-            ListEmptyComponent={() => (
-              <Text style={styles.emptyText}>Sonuç bulunamadı</Text>
-            )}
-          />
-        </View>
-      </Modal>
+            );
+          }}
+        />
+      </AppModal>
     </>
   );
 };

@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  ActivityIndicator,
   TouchableOpacity,
   Text,
   TouchableOpacityProps,
@@ -22,6 +23,8 @@ type ButtonProps = {
     label?: TextStyle;
   };
   disabled?: boolean;
+  /** Dönen gösterge çıkar ve düğme basılamaz olur (ör. gönderim sürerken). */
+  loading?: boolean;
   outline?: boolean;
   /** 'pill': tam yuvarlak, yüksek ve gölgeli ana eylem düğmesi. */
   shape?: 'default' | 'pill';
@@ -32,11 +35,12 @@ const Button = ({
   icon,
   rightIcon,
   labelColor = colors.white,
-  backgroundColor = colors.primary,
+  backgroundColor = colors.primaryLight,
   additionalStyles,
   outline,
   shape = 'default',
   disabled = false,
+  loading = false,
   ...rest
 }: ButtonProps) => {
   return (
@@ -47,13 +51,17 @@ const Button = ({
         additionalStyles?.container,
         { backgroundColor: outline ? 'transparent' : backgroundColor },
         outline && { borderColor: backgroundColor, borderWidth: 1 },
-        disabled && { opacity: 0.5 },
+        disabled && !loading && { opacity: 0.5 },
       ]}
       activeOpacity={0.8}
-      disabled={disabled}
+      disabled={disabled || loading}
       {...rest}
     >
-      {icon && icon}
+      {loading ? (
+        <ActivityIndicator size="small" color={outline ? backgroundColor : labelColor} />
+      ) : (
+        icon && icon
+      )}
       <Text
         style={[
           styles.label,

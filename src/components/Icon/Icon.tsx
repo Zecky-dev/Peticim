@@ -8,7 +8,6 @@ import AntDesign from 'react-native-vector-icons/AntDesign';
 import IonIcon from 'react-native-vector-icons/Ionicons';
 import FeatherIcon from 'react-native-vector-icons/Feather';
 import OctIcon from 'react-native-vector-icons/Octicons';
-import { IconType } from 'types/global';
 
 export type IconNames =
   | 'material'
@@ -20,44 +19,34 @@ export type IconNames =
   | 'feather'
   | 'oct';
 
+export type IconProps = {
+  type?: IconNames;
+  name: string;
+  color?: string;
+  size?: number;
+};
+
+type VectorIcon = React.ComponentType<Omit<IconProps, 'type'>>;
+
+// Her ikon kütüphanesi kendi ad birleşimini (union) tipler; burada ad serbest string olarak kullanılır.
+const ICON_SETS = {
+  material: MaterialIcon,
+  'material-community': MaterialCommunityIcon,
+  fontawesome: FontAwesomeIcon,
+  evil: EvilIcon,
+  antdesign: AntDesign,
+  ion: IonIcon,
+  feather: FeatherIcon,
+  oct: OctIcon,
+} as unknown as Record<IconNames, VectorIcon>;
 
 const Icon = ({
   type = 'material-community',
   name,
   color = 'black',
   size = 16,
-}: IconType) => {
-  let IconComponent: React.ComponentType<any>;
-
-  switch (type) {
-    case 'fontawesome':
-      IconComponent = FontAwesomeIcon;
-      break;
-    case 'material':
-      IconComponent = MaterialIcon;
-      break;
-    case 'material-community':
-      IconComponent = MaterialCommunityIcon;
-      break;
-    case 'evil':
-      IconComponent = EvilIcon;
-      break;
-    case 'antdesign':
-      IconComponent = AntDesign;
-      break;
-    case 'ion':
-      IconComponent = IonIcon;
-      break;
-    case 'feather':
-      IconComponent = FeatherIcon;
-      break;
-    case 'oct':
-      IconComponent = OctIcon;
-      break;
-    default:
-      IconComponent = MaterialCommunityIcon;
-  }
-
+}: IconProps) => {
+  const IconComponent = ICON_SETS[type] ?? MaterialCommunityIcon;
   return <IconComponent name={name} color={color} size={size} />;
 };
 

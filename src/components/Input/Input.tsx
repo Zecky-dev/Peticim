@@ -95,6 +95,7 @@ const Input = ({
           placeholder={placeholder}
           placeholderTextColor={isPill ? colors.placeholder : colors.gray}
           maxLength={maxLength}
+          value={value !== undefined ? value : undefined}
           onChangeText={text => {
             setTextValue(text);
             if (rest.onChangeText) rest.onChangeText(text);

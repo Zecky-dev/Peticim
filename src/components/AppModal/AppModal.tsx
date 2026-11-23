@@ -18,6 +18,7 @@ import {
 } from 'react-native-safe-area-context';
 import Icon from '@components/Icon';
 import colors from '@utils/colors';
+import ModalToast from '@components/ModalToast';
 import styles from './AppModal.style';
 
 export type AppModalProps = {
@@ -33,8 +34,10 @@ export type AppModalProps = {
   footer?: React.ReactNode;
   /** Gövde ScrollView içinde mi gösterilsin? (varsayılan: true) */
   scrollable?: boolean;
+  /** Başlığı ortalar (ikon yoksa). */
+  centerTitle?: boolean;
   /** Sayfa yüksekliği (ekranın yüzdesi). Varsayılan: 88%. */
-  height?: ViewStyle['height'];
+  height?: ViewStyle['height'] | 'auto';
   /** Dış alana dokununca kapansın mı? (varsayılan: true) */
   dismissOnBackdrop?: boolean;
   /** Değiştiğinde gövde kaydırması başa döner (ör. aynı modalda içerik değişince). */
@@ -54,6 +57,7 @@ const Sheet = ({
   children,
   footer,
   scrollable = true,
+  centerTitle = false,
   height = '88%',
   dismissOnBackdrop = true,
   scrollResetKey,
@@ -77,23 +81,43 @@ const Sheet = ({
           onPress={dismissOnBackdrop ? onClose : undefined}
         />
       </Animated.View>
-      <Animated.View style={[styles.sheet, { height, transform: [{ translateY }] }]}>
+      <Animated.View
+        style={[
+          styles.sheet,
+          height === 'auto' ? undefined : { height },
+          { transform: [{ translateY }] },
+        ]}
+      >
         <View style={styles.grabber} />
 
         <View style={styles.header}>
+          {centerTitle && <View style={styles.closeSpacer} />}
           {!!icon && (
             <View style={styles.iconBadge}>
-              <Icon name={icon} type="material-community" size={24} color={colors.primaryStrong} />
+              <Icon
+                name={icon}
+                type="material-community"
+                size={24}
+                color={colors.primaryStrong}
+              />
             </View>
           )}
           <View style={styles.headerText}>
-            <Text style={styles.title} numberOfLines={2}>
+            <Text
+              style={[styles.title, centerTitle && styles.titleCentered]}
+              numberOfLines={2}
+            >
               {title}
             </Text>
             {!!subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
           </View>
           <TouchableOpacity hitSlop={12} onPress={onClose} style={styles.close}>
-            <Icon name="x" type="feather" size={20} color={colors.textPrimary} />
+            <Icon
+              name="x"
+              type="feather"
+              size={22}
+              color={colors.textPrimary}
+            />
           </TouchableOpacity>
         </View>
 
@@ -107,15 +131,29 @@ const Sheet = ({
             {children}
           </ScrollView>
         ) : (
-          <View style={[styles.body, styles.bodyContent]}>{children}</View>
+          <View
+            style={[
+              height === 'auto' ? null : styles.body,
+              styles.bodyContent,
+              // Otomatik yükseklikte alt boşluk dar tutulur (içerik altında gereksiz boşluk kalmasın).
+              height === 'auto' && { paddingBottom: 8 },
+            ]}
+          >
+            {children}
+          </View>
         )}
 
         {!!footer && (
-          <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+          <View
+            style={[
+              styles.footer,
+              { paddingBottom: Math.max(insets.bottom, 16) },
+            ]}
+          >
             {footer}
           </View>
         )}
-        {!footer && <View style={{ height: insets.bottom }} />}
+        {!footer && <View style={{ height: Math.max(insets.bottom, 12) }} />}
       </Animated.View>
     </View>
   );
@@ -166,10 +204,10 @@ const AppModal = ({ visible, ...rest }: AppModalProps) => {
     >
       <SafeAreaProvider>
         <Sheet progress={progress} {...rest} />
+        <ModalToast />
       </SafeAreaProvider>
     </Modal>
   );
 };
-
 
 export default AppModal;

@@ -1,0 +1,89 @@
+import React from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import Modal from 'react-native-modal';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Icon from '@components/Icon';
+import Button from '@components/Button';
+import colors from '@utils/colors';
+import ModalToast from '@components/ModalToast';
+import styles from './ConfirmSheet.style';
+
+type ConfirmSheetProps = {
+  visible: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  title: string;
+  message: string;
+  /** Üstteki yuvarlak içindeki ikon (material-community adı). */
+  icon: string;
+  confirmLabel: string;
+  cancelLabel?: string;
+  /** Onay butonunun rengi (varsayılan: kırmızı). */
+  tone?: 'danger' | 'success' | 'primary';
+  confirmIcon?: string;
+};
+
+const TONES = {
+  danger: { solid: '#DC2626', soft: colors.errorSoft },
+  success: { solid: colors.success, soft: colors.successSoft },
+  primary: { solid: colors.primaryLight, soft: colors.primarySoft },
+};
+
+/** Ortalanmış ikon, başlık, açıklama ve iki butonlu alt onay sayfası. */
+const ConfirmSheet = ({
+  visible,
+  onClose,
+  onConfirm,
+  title,
+  message,
+  icon,
+  confirmLabel,
+  cancelLabel = 'Vazgeç',
+  tone = 'danger',
+  confirmIcon,
+}: ConfirmSheetProps) => {
+  const insets = useSafeAreaInsets();
+  const { solid, soft } = TONES[tone];
+  return (
+    <Modal
+      isVisible={visible}
+      style={styles.modal}
+      onBackdropPress={onClose}
+      onBackButtonPress={onClose}
+      backdropOpacity={0.5}
+      useNativeDriverForBackdrop
+    >
+      <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+        <View style={styles.grabber} />
+        <TouchableOpacity hitSlop={12} onPress={onClose} style={styles.close}>
+          <Icon name="close" size={18} color={colors.iconMuted} />
+        </TouchableOpacity>
+        <View style={[styles.iconCircle, { backgroundColor: soft }]}>
+          <Icon name={icon} size={30} color={solid} />
+        </View>
+        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.message}>{message}</Text>
+        <Button
+          label={confirmLabel}
+          shape="pill"
+          backgroundColor={solid}
+          additionalStyles={{ container: styles.confirm }}
+          icon={
+            confirmIcon ? <Icon name={confirmIcon} size={20} color={colors.white} /> : undefined
+          }
+          onPress={onConfirm}
+        />
+        <Button
+          label={cancelLabel}
+          backgroundColor={colors.inputBackground}
+          labelColor={colors.textPrimary}
+          additionalStyles={{ container: styles.cancel }}
+          onPress={onClose}
+        />
+      </View>
+      <ModalToast />
+    </Modal>
+  );
+};
+
+export default ConfirmSheet;

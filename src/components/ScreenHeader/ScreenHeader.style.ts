@@ -11,6 +11,7 @@ export default StyleSheet.create({
   },
   title: {
     fontFamily: 'Comfortaa-Bold',
+    fontWeight: '700',
     fontSize: 18,
     color: colors.textPrimary,
   },

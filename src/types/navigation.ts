@@ -1,35 +1,38 @@
-import { ListingItem, User } from "./global";
+import type { NavigatorScreenParams } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { ListingItem } from './listing';
+import type { User } from './user';
 
-declare global {
-  type AuthStackParamList = {
-    Login: { prefilledEmail?: string };
-    Register: undefined;
-    ForgotPassword: { prefilledEmail?: string };
-    AuthMethodChoice: undefined;
-  };
+/** Oturum açılmamış kullanıcının ekranları. */
+export type AuthStackParamList = {
+  AuthMethodChoice: undefined;
+  Login: { prefilledEmail?: string } | undefined;
+  Register: undefined;
+  ForgotPassword: { prefilledEmail?: string } | undefined;
+};
 
-  type ProfileStackParamList = {
-    Profile: undefined;
-    AccountDetails: undefined;
-    MyAdoptionListings: undefined;
-  };
+/** Alt sekmeler. Sekme içi yığınlar yalnızca kendi liste ekranını taşır. */
+export type TabParamList = {
+  AdoptionStacks:
+    | NavigatorScreenParams<{
+        Adoptions: { shouldRefresh?: boolean } | undefined;
+      }>
+    | undefined;
+  MapStack: NavigatorScreenParams<{ NearAdoptions: undefined }> | undefined;
+  AddAdoption: undefined;
+  FavoritesStack: NavigatorScreenParams<{ Favorites: undefined }> | undefined;
+  ProfileStack: NavigatorScreenParams<{ Profile: undefined }> | undefined;
+};
 
-  type AdoptionStackParamList = {
-    Adoptions: { shouldRefresh?: boolean };
-    AdoptionDetails: { data: ListingItem; shouldRefresh?: boolean };
-    AdoptionOwnerProfile: { ownerData: User | null }
-  };
+/** Giriş yapmış kullanıcının kök yığını: sekmeler + üstlerine açılan detay/alt sayfalar. */
+export type AppStackParamList = {
+  Tabs: NavigatorScreenParams<TabParamList> | undefined;
+  AdoptionDetails: { data: ListingItem; shouldRefresh?: boolean };
+  AdoptionOwnerProfile: { ownerData: User | null };
+  Notifications: undefined;
+  AccountDetails: undefined;
+  MyAdoptionListings: undefined;
+};
 
-  type RootTabParamList = {
-    AdoptionStacks: AdoptionStackParamList;
-    AddAdoption: { shouldRefresh?: boolean };
-    ProfileStack: ProfileStackParamList;
-  };
-
-  type RootStackParamList = {
-    Auth: undefined;
-    App: undefined;
-  };
-}
-
-export {};
+export type AppNavigation = NativeStackNavigationProp<AppStackParamList>;
+export type AuthNavigation = NativeStackNavigationProp<AuthStackParamList>;

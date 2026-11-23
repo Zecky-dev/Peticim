@@ -2,11 +2,15 @@
  * @format
  */
 
-import { AppRegistry } from 'react-native';
+import { AppRegistry, Text, TextInput } from 'react-native';
 import { name as appName } from './app.json';
-import { setBackgroundMessageHandler } from '@react-native-firebase/messaging';
-import { cm } from '@firebase/firebase'
+import { registerBackgroundNotificationHandlers } from '@services/notificationService';
 import App from './src/App';
 
+// Cihazın büyük yazı ayarı arayüzü bozmasın: yazı ölçeklemesi en fazla %10 ile sınırlı.
+Text.defaultProps = { ...(Text.defaultProps || {}), maxFontSizeMultiplier: 1.1 };
+TextInput.defaultProps = { ...(TextInput.defaultProps || {}), maxFontSizeMultiplier: 1.1 };
+
 AppRegistry.registerComponent(appName, () => App);
-setBackgroundMessageHandler(cm, async remoteMessage => {});
+// React ağacı dışında, uygulama başlarken kaydedilmeli (kapalıyken gelen bildirimler için).
+registerBackgroundNotificationHandlers();

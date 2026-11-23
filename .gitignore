@@ -106,3 +106,8 @@ package-lock.json
 yarn.lock
 
 sentry.properties
+# Apple APNs / imzalama anahtarları (asla commit edilmez)
+*.p8
+
+# graphify çıktısı (üretilen bilgi grafiği)
+graphify-out/

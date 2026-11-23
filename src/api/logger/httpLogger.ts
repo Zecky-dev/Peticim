@@ -1,4 +1,4 @@
-import { AxiosRequestConfig, AxiosResponse } from 'axios';
+import { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios';
 
 const COLORS = {
   RESET: '\x1b[0m',
@@ -48,7 +48,7 @@ const getStatusColor = (status: number) => {
 const getEndpoint = (url: string | undefined): string => {
   if (!url) return '/unknown';
   try {
-    const pathMatch = url.match(/^(?:https?:\/\/[^/]+)?([/?#][^?\#]*)/);
+    const pathMatch = url.match(/^(?:https?:\/\/[^/]+)?([/?#][^?#]*)/);
     return pathMatch ? pathMatch[1] : url;
   } catch {
     return url.split('?')[0];
@@ -134,7 +134,7 @@ export const logHttpResponse = (response: AxiosResponse) => {
 /**
  * HTTP hatasını basit şekilde loglar
  */
-export const logHttpError = (error: any) => {
+export const logHttpError = (error: AxiosError) => {
   const method = error.config?.method?.toUpperCase() || 'UNKNOWN';
   const endpoint = getEndpoint(error.config?.url);
   const status = error.response?.status || 'ERROR';

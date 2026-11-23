@@ -1,0 +1,43 @@
+import type { UserAddress } from 'types/user';
+import axiosClient from './client';
+
+/**
+ * Kullanıcı yazmaları API üzerinden yapılır (Firestore'a doğrudan yazılmaz).
+ * Hata olursa fırlatır; çağıran ekran/servis kullanıcıya bildirir.
+ */
+
+/** Profili garanti eder (yoksa oluşturur, varsa giriş zamanını ve token'ı günceller). Tekrar çağrılabilir. */
+export const ensureProfileRemote = async (data: {
+  name?: string;
+  surname?: string;
+  privacyPolicyAccepted?: boolean;
+  fcmToken?: string | null;
+}) => {
+  const res = await axiosClient.post<{ success: boolean; created: boolean }>(
+    '/users/me',
+    data,
+  );
+  return res.data;
+};
+
+export const updateProfileRemote = async (data: {
+  name?: string;
+  surname?: string;
+  phone?: string | null;
+  bio?: string | null;
+  address?: UserAddress | null;
+}) => {
+  await axiosClient.patch('/users/me', data);
+};
+
+export const setFcmTokenRemote = async (token: string) => {
+  await axiosClient.put('/users/me/fcm-token', { token });
+};
+
+export const addFavoriteRemote = async (listingId: string) => {
+  await axiosClient.post(`/users/me/favorites/${listingId}`);
+};
+
+export const removeFavoriteRemote = async (listingId: string) => {
+  await axiosClient.delete(`/users/me/favorites/${listingId}`);
+};

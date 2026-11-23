@@ -1,54 +1,35 @@
+import type { Asset } from 'react-native-image-picker';
 import axiosClient from './client';
-import { getValidToken } from '@utils/functions';
+import { appendImageFiles } from './formData';
 
-const uploadImages = async (
-  images: any[],
+export type UploadedImage = {
+  url: string;
+  publicId: string;
+  uploadedAt?: string;
+};
+
+type UploadResponse = {
+  success: boolean;
+  uploadedImages: UploadedImage[];
+};
+
+/**
+ * Görselleri API'ye yükler. Kimlik, token'dan sunucuda çıkarılır (gövdede userId gönderilmez).
+ * Hata olursa fırlatır: çağıran, yükleme başarısızken akışı sürdürmemelidir.
+ */
+export const uploadImages = async (
+  images: Asset[],
   folder: string,
-  userId?: string,
   listingId?: string | null,
-) => {
-  try {
-    const token = await getValidToken();
-    if (!token) return;
-    const formData = new FormData();
-    formData.append('folder', folder);
-    if (userId) formData.append('userId', userId);
-    if (listingId) formData.append('listingId', listingId);
-    images.forEach((image, index) => {
-      formData.append('files', {
-        uri: image.uri,
-        type: image.type || 'image/jpeg',
-        name: image.fileName || `photo_${index}.jpg`,
-      } as any);
-    });
-    const res = await axiosClient.post('/image/upload', formData, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'multipart/form-data'
-      },
-    });
-    return res.data;
-  } catch (error: any) {
-    console.error('UPLOAD_IMAGE_ERROR', error);
-  }
-};
+): Promise<UploadResponse> => {
+  const formData = new FormData();
+  formData.append('folder', folder);
+  if (listingId) formData.append('listingId', listingId);
+  appendImageFiles(formData, images);
 
-const deleteImages = async (userId: string, listingId: string) => {
-  const token = await getValidToken();
-  if (!userId || !listingId) return;
-  try {
-    const res = await axiosClient.post(
-      '/image/delete',
-      { userId, listingId },
-      { headers: { Authorization: `Bearer ${token}` } },
-    );
-    return res.data;
-  } catch (err: any) {
-    console.error(
-      'DELETE_IMAGES_ERROR error:',
-      err.response?.data || err.message,
-    );
-  }
+  const res = await axiosClient.post<UploadResponse>('/image/upload', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  if (!res.data?.success) throw new Error('Görsel yüklenemedi.');
+  return res.data;
 };
-
-export { uploadImages, deleteImages };

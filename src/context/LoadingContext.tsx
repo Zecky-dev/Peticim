@@ -1,5 +1,11 @@
-import React, { createContext, useState, useContext } from 'react';
-import Loading from '@components/Loading';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from 'react';
+import Loading from './components/Loading';
 
 interface LoadingContextType {
   isLoading: boolean;
@@ -16,11 +22,15 @@ const LoadingContext = createContext<LoadingContextType | undefined>(undefined);
 const LoadingProvider = ({ children }: LoadingProviderProps) => {
   const [isLoading, setIsLoading] = useState(false);
 
-  const showLoading = () => setIsLoading(true);
-  const hideLoading = () => setIsLoading(false);
+  const showLoading = useCallback(() => setIsLoading(true), []);
+  const hideLoading = useCallback(() => setIsLoading(false), []);
+  const value = useMemo(
+    () => ({ showLoading, hideLoading, isLoading }),
+    [showLoading, hideLoading, isLoading],
+  );
 
   return (
-    <LoadingContext.Provider value={{ showLoading, hideLoading, isLoading }}>
+    <LoadingContext.Provider value={value}>
       {children}
       <Loading isVisible={isLoading} />
     </LoadingContext.Provider>

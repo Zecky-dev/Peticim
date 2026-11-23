@@ -1,30 +1,45 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
-import { FirebaseAuthTypes } from '@react-native-firebase/auth';
-import { onAuthStateChanged, signOut } from '@react-native-firebase/auth';
-import { auth, db } from '@firebase/firebase';
-import { doc, getDoc, onSnapshot } from '@react-native-firebase/firestore';
-import { useLoading } from './LoadingContext';
-import { User } from 'types/global';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import {
-  googleSignIn,
+  FirebaseAuthTypes,
+  onAuthStateChanged,
+  signOut,
+} from '@react-native-firebase/auth';
+import { doc, getDoc } from '@react-native-firebase/firestore';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { auth, db } from '@services/firebase';
+import {
   appleSignIn,
+  googleSignIn,
   resetPassword,
   signInUser,
   signUpUser,
-} from '@firebase/authService';
+} from '@services/authService';
+import { reportError } from '@utils/errors';
+import type { User } from 'types/user';
+import { useLoading } from './LoadingContext';
 
-interface AuthProviderProps {
-  children: React.ReactNode;
-}
+type RegisterData = { name: string; surname: string };
 
 interface AuthContextType {
   user: FirebaseAuthTypes.User | null;
   userDetails: User | null;
-  refreshUserDetails: () => void;
+  /** Kullanıcı dokümanını yeniden okur (`uid` verilmezse mevcut oturumun). */
+  refreshUserDetails: (uid?: string) => Promise<void>;
+  /** İlk oturum bilgisi gelene kadar true. */
   initializing: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, otherData: any) => Promise<void>;
+  register: (
+    email: string,
+    password: string,
+    otherData: RegisterData,
+  ) => Promise<void>;
   logout: () => Promise<void>;
   passwordReset: (email: string) => Promise<void>;
   googleLogin: () => Promise<void>;
@@ -33,138 +48,144 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const AuthProvider = ({ children }: AuthProviderProps) => {
+const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<FirebaseAuthTypes.User | null>(null);
   const [userDetails, setUserDetails] = useState<User | null>(null);
   const [initializing, setInitializing] = useState(true);
   const { showLoading, hideLoading } = useLoading();
 
-  // 🔹 Auth değişimlerini dinle
-  useEffect(() => {
-    const subscriber = onAuthStateChanged(auth, u => {
-      if (u && u.emailVerified) {
-        setUser(u);
-      } else {
-        setUser(null);
+  // E-postası doğrulanmamış hesaplar oturum açmış sayılmaz.
+  useEffect(
+    () =>
+      onAuthStateChanged(auth, firebaseUser => {
+        if (firebaseUser?.emailVerified) {
+          setUser(firebaseUser);
+        } else {
+          setUser(null);
+          setUserDetails(null);
+        }
+        setInitializing(false);
+      }),
+    [],
+  );
+
+  // Kullanıcı dokümanını (rol, profil, favoriler) okur; uid değişince otomatik çağrılır.
+  const refreshUserDetails = useCallback(
+    async (uid?: string) => {
+      const targetUid = uid ?? user?.uid;
+      if (!targetUid) return;
+      try {
+        const snap = await getDoc(doc(db, 'Users', targetUid));
+        if (snap.exists()) {
+          setUserDetails({ ...(snap.data() as User), id: snap.id });
+        }
+      } catch (error) {
+        reportError(error, 'refreshUserDetails');
         setUserDetails(null);
       }
-      if (initializing) setInitializing(false);
-    });
-    return subscriber;
-  }, []);
+    },
+    [user?.uid],
+  );
 
-  // 🔹 Firestore’daki kullanıcı detaylarını realtime olarak dinle
   useEffect(() => {
     refreshUserDetails();
-  }, [user?.uid]);
+  }, [refreshUserDetails]);
 
-  // 🔹 Auth işlemleri
-  const login = async (email: string, password: string) => {
-    try {
-      showLoading();
-      await signInUser(email.toLowerCase(), password);
-    } finally {
-      hideLoading();
-    }
-  };
-
-  const register = async (email: string, password: string, otherData: any) => {
-    try {
-      showLoading();
-      await signUpUser(email, password, otherData);
-      await logout();
-    } finally {
-      hideLoading();
-    }
-  };
-
-  const logout = async () => {
-    try {
-      showLoading();
+  /** İşlem süresince yükleniyor göstergesini açar; hata olsa da kapatır. */
+  const withLoading = useCallback(
+    async (task: () => Promise<void>) => {
       try {
-        await GoogleSignin.signOut();
-      } catch (_) {}
-      await signOut(auth);
-      setUser(null);
-      setUserDetails(null);
-    } finally {
-      hideLoading();
-    }
-  };
-
-  const passwordReset = async (email: string) => {
-    try {
-      showLoading();
-      await resetPassword(email);
-    } finally {
-      hideLoading();
-    }
-  };
-
-  const googleLogin = async () => {
-    try {
-      // Yükleniyor modalı Google penceresiyle çakışmasın diye hesap seçilince açılır.
-      await googleSignIn(showLoading);
-      
-      const loggedInUser = auth.currentUser; // Anlık oturum açmış kullanıcıyı al
-      
-      // 🚨 Anlık UID'yi fonksiyona parametre olarak gönderin
-      if (loggedInUser) {
-        await refreshUserDetails(loggedInUser.uid); 
+        showLoading();
+        await task();
+      } finally {
+        hideLoading();
       }
-    } catch (error) {
-      console.error('GOOGLE_LOGIN_ERROR:', error);
-    } finally {
-      hideLoading();
-    }
-  };
+    },
+    [showLoading, hideLoading],
+  );
 
-  const appleLogin = async () => {
-    try {
-      // Google'daki gibi: yükleniyor modalı Apple penceresiyle çakışmasın.
-      await appleSignIn(showLoading);
+  const logout = useCallback(
+    () =>
+      withLoading(async () => {
+        await GoogleSignin.signOut().catch(() => {});
+        await signOut(auth);
+        setUser(null);
+        setUserDetails(null);
+      }),
+    [withLoading],
+  );
 
-      const loggedInUser = auth.currentUser;
-      if (loggedInUser) {
-        await refreshUserDetails(loggedInUser.uid);
+  const login = useCallback(
+    (email: string, password: string) =>
+      withLoading(async () => {
+        await signInUser(email.toLowerCase(), password);
+      }),
+    [withLoading],
+  );
+
+  const register = useCallback(
+    (email: string, password: string, otherData: RegisterData) =>
+      withLoading(async () => {
+        await signUpUser(email, password, otherData);
+        await logout();
+      }),
+    [withLoading, logout],
+  );
+
+  const passwordReset = useCallback(
+    (email: string) => withLoading(() => resetPassword(email)),
+    [withLoading],
+  );
+
+  // Sağlayıcı penceresiyle çakışmasın diye yükleniyor göstergesi hesap seçilince açılır
+  // (iOS iki sunumu aynı anda açamaz); bu yüzden withLoading yerine showLoading geri çağrısı verilir.
+  const socialLogin = useCallback(
+    async (signIn: (onAccountSelected: () => void) => Promise<void>) => {
+      try {
+        await signIn(showLoading);
+        const signedIn = auth.currentUser;
+        if (signedIn) await refreshUserDetails(signedIn.uid);
+      } catch (error) {
+        reportError(error, 'socialLogin');
+      } finally {
+        hideLoading();
       }
-    } catch (error) {
-      console.error('APPLE_LOGIN_ERROR:', error);
-    } finally {
-      hideLoading();
-    }
-  };
+    },
+    [showLoading, hideLoading, refreshUserDetails],
+  );
 
-  const refreshUserDetails = async (uidToRefresh?: string) => {
-    const currentUid = uidToRefresh || user?.uid;
-    if (!currentUid) return;
-    try {
-      const userRef = doc(db, 'Users', currentUid);
-      const snap = await getDoc(userRef);
-      if (snap.exists()) {
-        const data = snap.data() as User;
-        setUserDetails({ ...data, id: snap.id });
-      } else if (!uidToRefresh) {
-        console.warn(`User document not found for UID: ${currentUid}`);
-      }
-    } catch (error) {
-      console.error('Refresh user details error:', error);
-      setUserDetails(null);
-    }
-  };
+  const googleLogin = useCallback(
+    () => socialLogin(googleSignIn),
+    [socialLogin],
+  );
+  const appleLogin = useCallback(() => socialLogin(appleSignIn), [socialLogin]);
 
-  const value: AuthContextType = {
-    user,
-    userDetails,
-    refreshUserDetails,
-    initializing,
-    login,
-    register,
-    logout,
-    passwordReset,
-    googleLogin,
-    appleLogin,
-  };
+  const value = useMemo<AuthContextType>(
+    () => ({
+      user,
+      userDetails,
+      refreshUserDetails,
+      initializing,
+      login,
+      register,
+      logout,
+      passwordReset,
+      googleLogin,
+      appleLogin,
+    }),
+    [
+      user,
+      userDetails,
+      refreshUserDetails,
+      initializing,
+      login,
+      register,
+      logout,
+      passwordReset,
+      googleLogin,
+      appleLogin,
+    ],
+  );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

@@ -1,5 +1,5 @@
 import React, { createContext, useContext } from 'react';
-import { useAppVersion } from '@hooks/useAppVersion';
+import { useAppVersion } from './hooks/useAppVersion';
 
 interface VersionCheckContextType {
   currentVersion: string;

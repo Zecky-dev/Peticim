@@ -3,9 +3,10 @@ import colors from '@utils/colors';
 
 export default StyleSheet.create({
   email: {
-    color: colors.black_50,
-    fontFamily: 'Comfortaa-Bold',
-    fontSize: 16,
+    color: colors.textSecondary,
+    fontFamily: 'Comfortaa-Medium',
+    fontWeight: '500',
+    fontSize: 13,
     flexShrink: 1,
     textAlign: 'center',
   },

@@ -124,8 +124,13 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
+            // Release build'i yükleme anahtarı olmadan üretilemez (debug imzasına sessizce düşmez).
+            if (!project.hasProperty('PETICIM_UPLOAD_STORE_FILE')) {
+                def isReleaseTask = gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') || it.toLowerCase().contains('bundle') }
+                if (isReleaseTask) {
+                    throw new GradleException('PETICIM_UPLOAD_STORE_FILE tanımlı değil: release build imzalanamaz. ~/.gradle/gradle.properties dosyasına PETICIM_UPLOAD_* değerlerini ekleyin.')
+                }
+            }
             signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true

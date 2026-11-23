@@ -4,15 +4,16 @@ import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import { useAuth } from '@context/AuthContext';
 import { isValidEmail, isEmpty } from '@utils/basicValidations';
 import { showToast } from '@config/toastConfig';
-import { generateFirebaseErrorMessage } from '@firebase/helpers/generateFirebaseErrorMessage';
+import type { AuthStackParamList } from 'types/navigation';
+import { showAuthErrorToast } from '../utils/authErrors';
 import {
   Button,
   Icon,
-  IconBadge,
   Input,
   ScreenHeader,
-  TextLink,
 } from '@components';
+import IconBadge from '../components/IconBadge';
+import TextLink from '../components/TextLink';
 import colors from '@utils/colors';
 import styles from './ForgotPassword.style';
 
@@ -60,14 +61,8 @@ const ForgotPassword = () => {
         duration: 'long',
       });
       navigation.goBack();
-    } catch (e: any) {
-      showToast({
-        type: 'error',
-        text1: 'Hata',
-        text2: e.code
-          ? generateFirebaseErrorMessage(e.code)
-          : 'Bilinmeyen bir hata oluştu, tekrar deneyiniz.',
-      });
+    } catch (e) {
+      showAuthErrorToast(e);
     }
   };
 

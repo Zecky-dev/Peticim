@@ -2,19 +2,17 @@ import React, { useState } from 'react';
 import { Image, Platform, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Button, Icon, LegalModal } from '@components';
-import { LegalDocType } from '@components/LegalModal';
+import type { AuthNavigation } from 'types/navigation';
+import { Button, Icon } from '@components';
+import LegalModal, { LegalDocType } from '../components/LegalModal';
 import { useAuth } from '@context/AuthContext';
-import { isAppleSignInSupported } from '@firebase/authService';
+import { isAppleSignInSupported } from '@services/authService';
 import colors from '@utils/colors';
 import styles from './AuthMethodChoice.style';
 
 const AuthMethodChoice = () => {
   const navigation =
-    useNavigation<
-      NativeStackNavigationProp<AuthStackParamList, 'AuthMethodChoice'>
-    >();
+    useNavigation<AuthNavigation>();
   const { googleLogin, appleLogin } = useAuth();
   const [legalVisible, setLegalVisible] = useState(false);
   const [legalType, setLegalType] = useState<LegalDocType>('terms');

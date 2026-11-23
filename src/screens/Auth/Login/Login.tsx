@@ -13,26 +13,25 @@ import {
   useFocusEffect,
   RouteProp,
 } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Formik } from 'formik';
-import { loginValidationSchema } from '@utils/validationSchemas';
-import { showToast } from '@config/toastConfig';
+import type { AuthNavigation, AuthStackParamList } from 'types/navigation';
+import { loginValidationSchema } from './validation';
 import { useAuth } from '@context/AuthContext';
-import { generateFirebaseErrorMessage } from '@firebase/helpers/generateFirebaseErrorMessage';
+import { showAuthErrorToast } from '../utils/authErrors';
 import {
   Button,
   Icon,
-  IconBadge,
   Input,
   ScreenHeader,
-  TextLink,
 } from '@components';
+import IconBadge from '../components/IconBadge';
+import TextLink from '../components/TextLink';
 import colors from '@utils/colors';
 import styles from './Login.style';
 
 const Login = () => {
   const navigation =
-    useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
+    useNavigation<AuthNavigation>();
   const route = useRoute<RouteProp<AuthStackParamList, 'Login'>>();
   const { login, refreshUserDetails } = useAuth();
 
@@ -52,14 +51,8 @@ const Login = () => {
     try {
       await login(email, password);
       refreshUserDetails();
-    } catch (error: any) {
-      showToast({
-        type: 'error',
-        text1: 'Hata',
-        text2: error.code
-          ? generateFirebaseErrorMessage(error.code)
-          : 'Bilinmeyen bir hata oluştu, tekrar deneyiniz.',
-      });
+    } catch (error) {
+      showAuthErrorToast(error);
     }
   };
 
@@ -151,7 +144,7 @@ const Login = () => {
                 <Button
                   label="Giriş Yap"
                   shape="pill"
-                  backgroundColor={colors.primaryStrong}
+                  backgroundColor={colors.primaryLight}
                   rightIcon={<Icon name="arrow-right" type="feather" size={20} color={colors.white} />}
                   disabled={isSubmitting}
                   onPress={() => {

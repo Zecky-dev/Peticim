@@ -7,23 +7,22 @@ import {
   Platform,
 } from 'react-native';
 import { Formik } from 'formik';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { AuthNavigation } from 'types/navigation';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { showToast } from '@config/toastConfig';
-import { registerValidationSchema } from '@utils/validationSchemas';
-import { generateFirebaseErrorMessage } from '@firebase/helpers/generateFirebaseErrorMessage';
+import { registerValidationSchema } from './validation';
+import { showAuthErrorToast } from '../utils/authErrors';
 import { useAuth } from '@context/AuthContext';
+import Checkbox from './components/Checkbox';
 import {
   Button,
-  Checkbox,
   Icon,
-  IconBadge,
   Input,
-  LegalModal,
   ScreenHeader,
-  TextLink,
 } from '@components';
-import { LegalDocType } from '@components/LegalModal';
+import IconBadge from '../components/IconBadge';
+import TextLink from '../components/TextLink';
+import LegalModal, { LegalDocType } from '../components/LegalModal';
 import colors from '@utils/colors';
 import styles from './Register.style';
 
@@ -38,12 +37,12 @@ const Register = () => {
     setLegalVisible(true);
   };
   const navigation =
-    useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
+    useNavigation<AuthNavigation>();
 
   const handleRegister = async (
     email: string,
     password: string,
-    otherData: any,
+    otherData: { name: string; surname: string },
   ) => {
     try {
       await register(email.toLowerCase(), password, otherData);
@@ -60,14 +59,8 @@ const Register = () => {
           'Girmiş olduğunuz e-posta adresinden e-posta adresinizi doğrulayın.',
         duration: 'long',
       });
-    } catch (error: any) {
-      showToast({
-        type: 'error',
-        text1: 'Hata',
-        text2: error.code
-          ? generateFirebaseErrorMessage(error.code)
-          : 'Bilinmeyen bir hata oluştu, tekrar deneyiniz.',
-      });
+    } catch (error) {
+      showAuthErrorToast(error);
     }
   };
 
@@ -97,14 +90,7 @@ const Register = () => {
                 setSubmitting(false);
                 return;
               }
-              const otherData = {
-                name: values.name,
-                surname: values.surname,
-                email: values.email,
-                role: 'user',
-                isBanned: false,
-                privacyPolicyAccepted: true,
-              };
+              const otherData = { name: values.name, surname: values.surname };
               await handleRegister(values.email, values.password, otherData);
               setSubmitting(false);
             }}

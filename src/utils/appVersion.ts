@@ -83,13 +83,3 @@ export const isUpdateRequired = (
 ): boolean => {
   return compareVersions(currentVersion, minimumRequiredVersion) < 0;
 };
-
-/**
- * Format version for display
- * @param versionString - Version string
- * @returns {string} Formatted version (e.g., "v1.2.3")
- */
-export const formatVersionForDisplay = (versionString: string): string => {
-  return `v${versionString}`;
-};
-

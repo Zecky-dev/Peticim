@@ -1,21 +1,19 @@
-import { Alert, PermissionsAndroid, Platform } from 'react-native';
+import { Alert, Linking, PermissionsAndroid, Platform } from 'react-native';
 import { useLoading } from '@context/LoadingContext';
 import { showToast } from '@config/toastConfig';
-import Geolocation, { GeoPosition } from 'react-native-geolocation-service';
-import axios from 'axios';
-import * as geofire from 'geofire-common';
+import { reportError } from '@utils/errors';
+import {
+  describeLocation,
+  DeviceLocation,
+  getDevicePosition,
+  requestIosLocationPermission,
+} from '@services/locationService';
 
 const useLocation = () => {
   const { showLoading, hideLoading } = useLoading();
 
-  const getLocationInfo = async (): Promise<{
-    latitude: number;
-    longitude: number;
-    formattedAddress: string;
-    city: string;
-    district: string;
-    geohash: string;
-  } | null> => {
+  /** İzin ister, konumu okur ve adrese çevirir. Başarısızsa kullanıcıya bildirip null döner. */
+  const getLocationInfo = async (): Promise<DeviceLocation | null> => {
     try {
       if (Platform.OS === 'android') {
         const granted = await PermissionsAndroid.request(
@@ -44,61 +42,30 @@ const useLocation = () => {
         }
       }
 
-      showLoading();
-
-      const position: GeoPosition = await new Promise((resolve, reject) => {
-        Geolocation.getCurrentPosition(
-          resolve,
-          error => {
-            console.warn('Geolocation error:', error);
-            Alert.alert('Hata', 'Konum alınamadı.');
-            reject(error);
-          },
-          { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
-        );
-      });
-
-      const { latitude, longitude } = position.coords;
-      const hash = geofire.geohashForLocation([latitude, longitude]);
-
-      const response = await axios.get(
-        `https://nominatim.openstreetmap.org/reverse?format=geojson&lat=${latitude}&lon=${longitude}`,
-        { headers: { 'User-Agent': 'PeticimApp/1.0 (info@peticimapp.com)' } },
-      );
-
-      const feature = response.data.features?.[0];
-      let formattedAddress = '';
-      let city = '';
-      let district = '';
-
-      if (feature?.properties?.address) {
-        const addr = feature.properties.address;
-        formattedAddress = [
-          addr.road,
-          addr.suburb,
-          addr.town,
-          addr.province,
-          addr.country,
-        ]
-          .filter(Boolean)
-          .join(', ');
-        city = addr.province || addr.city || addr.town || addr.state || '';
-        district =
-          addr.district || addr.suburb || addr.county || addr.town || '';
-      } else if (feature?.properties?.display_name) {
-        formattedAddress = feature.properties.display_name;
+      if (Platform.OS === 'ios') {
+        // iOS'ta konum okumadan önce izin açıkça istenmelidir.
+        if (!(await requestIosLocationPermission())) {
+          Alert.alert(
+            'İzin Gerekli',
+            'Konumunuzla işlem yapabilmek için Ayarlar > Peticim bölümünden konum iznini açmanız gerekmektedir.',
+            [
+              { text: 'Vazgeç', style: 'cancel' },
+              { text: 'Ayarlara Git', onPress: () => Linking.openSettings() },
+            ],
+          );
+          return null;
+        }
       }
 
-      return {
-        latitude,
-        longitude,
-        formattedAddress,
-        city,
-        district,
-        geohash: hash,
-      };
+      showLoading();
+
+      const { latitude, longitude } = await getDevicePosition().catch(error => {
+        Alert.alert('Hata', 'Konum alınamadı.');
+        throw error;
+      });
+      return await describeLocation(latitude, longitude);
     } catch (err) {
-      console.warn('getLocationInfo error:', err);
+      reportError(err, 'getLocationInfo');
       showToast({
         type: 'error',
         text1: 'Konum Alınamadı',

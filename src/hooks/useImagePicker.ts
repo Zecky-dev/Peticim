@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { reportError } from '@utils/errors';
 import {
   launchImageLibrary,
   launchCamera,
@@ -24,7 +25,7 @@ export const useImagePicker = () => {
         return result.assets;
       }
     } catch (error) {
-      console.error('PICK_IMAGE_FROM_GALLERY_ERROR:', error);
+      reportError(error, 'pickFromLibrary');
     }
   };
 
@@ -37,9 +38,12 @@ export const useImagePicker = () => {
       });
 
       if (result.didCancel) return;
-      if (result.assets) setImages(result.assets);
+      if (result.assets) {
+        setImages(result.assets);
+        return result.assets;
+      }
     } catch (error) {
-      console.error('PICK_IMAGE_FROM_CAMERA_ERROR:', error);
+      reportError(error, 'pickFromCamera');
     }
   };
 

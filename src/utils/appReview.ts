@@ -1,0 +1,81 @@
+import { Linking, Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import InAppReview from 'react-native-in-app-review';
+import { showToast } from '@config/toastConfig';
+
+// Uygulama içi değerlendirme isteği. Sistem (Apple/Google) kendi kotasıyla sınırlar; biz de
+// kullanıcıyı bunaltmamak için ek bir bekleme süresi uygularız.
+
+const LAST_KEY = 'review_last_requested_at';
+const FAV_KEY = 'review_favorite_count';
+const COOLDOWN_MS = 120 * 24 * 60 * 60 * 1000; // 120 gün
+const FAVORITES_BEFORE_ASK = 5;
+
+export type ReviewTrigger = 'listing_created' | 'favorite_added';
+
+/**
+ * Anlamlı bir başarıdan sonra (ilan oluşturma; 5. favoriye ekleme) uygun olduğunda
+ * değerlendirme penceresini açar. Hata, kullanıcı akışını asla bozmaz.
+ */
+export const maybeRequestReview = async (trigger: ReviewTrigger) => {
+  try {
+    if (!InAppReview.isAvailable()) return;
+
+    const last = Number(await AsyncStorage.getItem(LAST_KEY)) || 0;
+    if (Date.now() - last < COOLDOWN_MS) return;
+
+    if (trigger === 'favorite_added') {
+      const count = (Number(await AsyncStorage.getItem(FAV_KEY)) || 0) + 1;
+      await AsyncStorage.setItem(FAV_KEY, String(count));
+      if (count < FAVORITES_BEFORE_ASK) return;
+    }
+
+    await AsyncStorage.setItem(LAST_KEY, String(Date.now()));
+    await InAppReview.RequestInAppReview();
+  } catch {
+    // Değerlendirme penceresi açılamadı; sorun değil.
+  }
+};
+
+// App Store'daki uygulama kimliği (App Store Connect > Uygulama Bilgileri > Apple Kimliği).
+// Boş bırakılırsa iOS'ta sistem penceresi açılamadığında yalnızca bilgi mesajı gösterilir.
+const APP_STORE_ID = '';
+const ANDROID_PACKAGE = 'com.zeckydev.peticim';
+
+/**
+ * Kullanıcı ayarlardan "Uygulamayı Değerlendir"e bastığında çalışır. Otomatik isteğin aksine
+ * bekleme süresi uygulanmaz. Sistem penceresi açılamazsa (sistem kotası, desteklenmeyen cihaz)
+ * mağaza sayfasındaki değerlendirme ekranına yönlendirir.
+ */
+export const requestReviewFromSettings = async () => {
+  try {
+    if (InAppReview.isAvailable()) {
+      const launched = await InAppReview.RequestInAppReview();
+      if (launched) return;
+    }
+  } catch {
+    // Aşağıdaki yedek yola düş.
+  }
+
+  const storeUrl =
+    Platform.OS === 'android'
+      ? `market://details?id=${ANDROID_PACKAGE}`
+      : APP_STORE_ID
+      ? `itms-apps://itunes.apple.com/app/id${APP_STORE_ID}?action=write-review`
+      : null;
+
+  if (storeUrl) {
+    try {
+      await Linking.openURL(storeUrl);
+      return;
+    } catch {
+      // Mağaza açılamadı; aşağıdaki mesaj gösterilir.
+    }
+  }
+  showToast({
+    type: 'info',
+    text1: 'Şu an açılamadı',
+    text2: 'Değerlendirme penceresi şu anda gösterilemiyor, lütfen daha sonra tekrar dene.',
+    duration: 'medium',
+  });
+};

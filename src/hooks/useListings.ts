@@ -1,116 +1,130 @@
-import { useAuth } from '@context/AuthContext';
-import { useLoading } from '@context/LoadingContext';
-import { useCallback, useEffect, useState, useRef } from 'react';
-import { getListings, getListingsByIds } from '@firebase/listingService';
-import { isEqual } from '@utils/basicValidations';
-import { ListingItem, Filter } from 'types/global';
+import { useMemo } from 'react';
+import {
+  InfiniteData,
+  QueryClient,
+  useInfiniteQuery,
+} from '@tanstack/react-query';
+import {
+  getListings,
+  getListingsByIds,
+  type ListingsPage,
+} from '@services/listingService';
+import { ListingItem } from 'types/listing';
+import { Filter } from 'types/common';
 
-export function useListings(showFavorites = false) {
-  const { userDetails } = useAuth();
-  const { showLoading, hideLoading, isLoading } = useLoading();
+export const listingsKey = (filters: Filter[], onlyApproved: boolean) =>
+  ['listings', { filters, onlyApproved }] as const;
 
-  const [listings, setListings] = useState<ListingItem[]>([]);
-  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
-  const [lastDoc, setLastDoc] = useState<any>(null);
+const dedupe = (items: ListingItem[]) => {
+  const seen = new Set<string>();
+  return items.filter(l => (seen.has(l.id) ? false : (seen.add(l.id), true)));
+};
 
-  const prevFiltersRef = useRef<Filter[]>([]);
+/**
+ * Sayfalı (25'erli) ilan listesi. Süzgeç değişince anahtar değişir ve yeni liste kendiliğinden yüklenir;
+ * aynı süzgeç tekrar açılırsa taze ise önbellekten gelir (Firestore'a okuma yapılmaz).
+ */
+export function useListings({
+  filters = [],
+  onlyApproved = true,
+  enabled = true,
+}: { filters?: Filter[]; onlyApproved?: boolean; enabled?: boolean } = {}) {
+  const query = useInfiniteQuery<
+    ListingsPage,
+    Error,
+    InfiniteData<ListingsPage>,
+    ReturnType<typeof listingsKey>,
+    ListingsPage['lastDoc']
+  >({
+    queryKey: listingsKey(filters, onlyApproved),
+    queryFn: ({ pageParam }) => getListings(filters, onlyApproved, pageParam),
+    initialPageParam: null,
+    getNextPageParam: last => last.lastDoc ?? undefined,
+    enabled,
+  });
 
-  // Favorite listings
-  const [favoriteListings, setFavoriteListings] = useState<ListingItem[]>([]);
-  const prevFavoriteIdsRef = useRef<string[]>([]);
-  useEffect(() => {
-    const currentFavoriteIds = userDetails?.favorites || [];
-    if (isEqual(prevFavoriteIdsRef.current, currentFavoriteIds)) return;
-    prevFavoriteIdsRef.current = currentFavoriteIds;
-    const getFavoriteListings = async () => {
-      if (currentFavoriteIds.length) {
-        const favoriteListingsRes = await getListingsByIds(currentFavoriteIds);
-        setFavoriteListings(favoriteListingsRes);
-      } else {
-        setFavoriteListings([]);
-      }
-    };
-    getFavoriteListings();
-  }, [userDetails?.favorites]);
-
-  // Önbellekleme yaparak listing'leri çeken sorgu
-  const listingsCache = useRef(new Map());
-  const lastFetchTime = useRef(0);
-  const CACHE_DURATION = 15;
-  const loadInitialListings = useCallback(
-    async (newFilters: Filter[] = [], onlyApproved = true, force = false) => {
-      const cacheKey = JSON.stringify({ filters: newFilters, onlyApproved });
-      const now = Date.now();
-      // Önbellek süresi bitmemişse ve daha önce ön belleğe alınmışsa
-      if (
-        !force &&
-        listingsCache.current.has(cacheKey) &&
-        now - lastFetchTime.current < CACHE_DURATION
-      ) {
-        const cached = listingsCache.current.get(cacheKey);
-        setLastDoc(cached.lastDoc);
-        hideLoading();
-        return;
-      }
-
-      prevFiltersRef.current = newFilters;
-      showLoading();
-      setLastDoc(null);
-
-      try {
-        const { listings: initialListings, lastDoc: newLastDoc } =
-          await getListings(newFilters, onlyApproved, null);
-
-        // Önbelleğe kaydet
-        listingsCache.current.set(cacheKey, {
-          listings: initialListings,
-          lastDoc: newLastDoc,
-        });
-        lastFetchTime.current = now;
-
-        setListings(initialListings);
-        setLastDoc(newLastDoc);
-      } finally {
-        hideLoading();
-        setHasLoadedOnce(true);
-      }
-    },
-    [hasLoadedOnce],
+  const listings = useMemo(
+    () => dedupe((query.data?.pages ?? []).flatMap(p => p.listings)),
+    [query.data],
   );
 
-  // 🔹 Sonraki sayfayı getir
-  const loadMoreListings = useCallback(async () => {
-    if (isLoading || !lastDoc) return;
-    showLoading();
-    try {
-      const { listings: nextListings, lastDoc: newLastDoc } = await getListings(
-        prevFiltersRef.current,
-        true,
-        lastDoc,
-      );
-
-      if (nextListings.length > 0) {
-        setListings(prev => {
-          const ids = new Set(prev.map(l => l.id));
-          const filteredNext = nextListings.filter(l => !ids.has(l.id));
-          return [...prev, ...filteredNext];
-        });
-        setLastDoc(newLastDoc);
-      } else {
-        setLastDoc(null);
-      }
-    } finally {
-      hideLoading();
-    }
-  }, [isLoading, lastDoc]);
-
   return {
-    listings: showFavorites ? favoriteListings : listings,
-    setListings,
-    loadInitialListings,
-    loadMoreListings,
-    favoriteListings,
-    hasLoadedOnce,
-    isLoading,
+    listings,
+    /** İlk sayfa henüz gelmedi (iskelet göster). */
+    isLoading: query.isPending,
+    /** İlk sayfa yüklenemedi (boş listeden ayırt edilir; "tekrar dene" gösterilir). */
+    isError: query.isError && !query.data,
+    isFetchingNextPage: query.isFetchingNextPage,
+    hasNextPage: query.hasNextPage,
+    fetchNextPage: () => {
+      if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();
+    },
+    refetch: query.refetch,
   };
 }
+
+const FAVORITES_PAGE = 10;
+
+/** Favoriler: kimlik listesi 10'arlı dilimlerle okunur (en son favoriye eklenen üstte). */
+export function useFavoriteListings(ids: string[] | undefined) {
+  const newestFirst = useMemo(() => [...(ids ?? [])].reverse(), [ids]);
+  const query = useInfiniteQuery({
+    queryKey: ['favorites', newestFirst],
+    queryFn: ({ pageParam }) =>
+      getListingsByIds(newestFirst.slice(pageParam, pageParam + FAVORITES_PAGE)),
+    initialPageParam: 0,
+    getNextPageParam: (_last, _all, lastOffset) =>
+      lastOffset + FAVORITES_PAGE < newestFirst.length
+        ? lastOffset + FAVORITES_PAGE
+        : undefined,
+    enabled: newestFirst.length > 0,
+  });
+
+  const listings = useMemo(
+    () => dedupe((query.data?.pages ?? []).flat()),
+    [query.data],
+  );
+
+  return {
+    listings: newestFirst.length ? listings : [],
+    isLoading: newestFirst.length > 0 && query.isPending,
+    fetchNextPage: () => {
+      if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();
+    },
+    refetch: query.refetch,
+  };
+}
+
+/** İşlemden sonra (ilan ekleme/silme) tüm ilan listelerini bayat işaretler. */
+export const invalidateListings = (qc: QueryClient) =>
+  qc.invalidateQueries({ queryKey: ['listings'] });
+
+/** Görüntülenme sayısını önbellekteki listelerde anında 1 artırır (yeniden okuma yapmadan). */
+export const incrementViewsInCache = (qc: QueryClient, id: string) =>
+  qc.setQueriesData<InfiniteData<ListingsPage>>(
+    { queryKey: ['listings'] },
+    data =>
+      data && {
+        ...data,
+        pages: data.pages.map(p => ({
+          ...p,
+          listings: p.listings.map(l =>
+            l.id === id ? { ...l, views: (l.views ?? 0) + 1 } : l,
+          ),
+        })),
+      },
+  );
+
+/** Silinen ilanı önbellekteki tüm listelerden anında çıkarır. */
+export const removeListingFromCache = (qc: QueryClient, id: string) =>
+  qc.setQueriesData<InfiniteData<ListingsPage>>(
+    { queryKey: ['listings'] },
+    data =>
+      data && {
+        ...data,
+        pages: data.pages.map(p => ({
+          ...p,
+          listings: p.listings.filter(l => l.id !== id),
+        })),
+      },
+  );

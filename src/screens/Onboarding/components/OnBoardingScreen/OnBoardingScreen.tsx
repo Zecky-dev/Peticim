@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { OnBoardingSlide } from 'types/global';
+import type { OnBoardingSlide } from '../../types';
 import styles from './OnBoardingScreen.style';
 import { Button, Icon } from '@components';
 import colors from '@utils/colors';
@@ -17,12 +17,7 @@ const OnBoardingScreen = ({ data, onButtonPress }: OnBoardingScreenProps) => {
     <View style={styles.slideContainer}>
       <View style={styles.slideContentContainer}>
         <View style={{ alignItems: 'center' }}>
-          <Icon
-            name={icon.name}
-            type={icon.type as any}
-            size={icon.size}
-            color={icon.color}
-          />
+          <Icon {...icon} />
         </View>
 
         <Text style={styles.title}>{title}</Text>

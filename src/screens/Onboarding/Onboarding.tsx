@@ -1,108 +1,87 @@
 import React, { useRef, useState } from 'react';
-
-import OnBoardingScreen from './components/OnBoardingScreen';
-import { View, Text, FlatList, PermissionsAndroid, Alert } from 'react-native';
+import { FlatList, PermissionsAndroid, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
-import { OnBoardingSlide } from 'types/global';
-
-import colors from '@utils/colors';
-import onBoardingSlides from '../../constants/onboardingSlides.json';
+import { requestNotificationPermissionService } from '@services/notificationService';
+import OnBoardingScreen from './components/OnBoardingScreen';
+import { ONBOARDING_SLIDES } from './constants';
 import styles from './Onboarding.style';
-import useLocation from '@hooks/useLocation';
 
-interface OnBoardingProps {
+type OnBoardingProps = {
   onComplete: () => void;
-}
+};
+
+const LOCATION_PERMISSION = {
+  title: 'Konum İzni',
+  message:
+    'Peticim yakınınızdaki hayvanları gösterebilmek için konum izni istiyor.',
+  buttonNeutral: 'Sonra Sor',
+  buttonNegative: 'İptal',
+  buttonPositive: 'İzin Ver',
+};
+
+const NOTIFICATION_PERMISSION = {
+  title: 'Bildirim İzni',
+  message:
+    'İlanlar ile ilgili güncellemeleri iletebilmek için bildirim iznine ihtiyaç bulunuyor.',
+  buttonNegative: 'İptal',
+  buttonPositive: 'İzin Ver',
+};
 
 const OnBoarding = ({ onComplete }: OnBoardingProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const flatListRef = useRef<FlatList>(null);
-  const { getLocationInfo } = useLocation();
-
-  // Her slide için farklı işlevler
-  const handleSlideAction = async (slideId: number) => {
-    switch (slideId) {
-      case 1:
-        nextSlide();
-        break;
-      case 2:
-        await requestLocationPermission();
-        break;
-      case 3:
-        await requestNotificationPermission();
-        break;
-      case 4:
-        await completeOnboarding();
-        break;
-      default:
-        nextSlide();
-    }
-  };
+  const listRef = useRef<FlatList>(null);
 
   const nextSlide = () => {
-    const nextIndex = currentIndex + 1;
-    if (nextIndex < onBoardingSlides.length) {
-      setCurrentIndex(nextIndex);
-      flatListRef.current?.scrollToIndex({ index: nextIndex, animated: true });
+    const next = currentIndex + 1;
+    if (next >= ONBOARDING_SLIDES.length) return;
+    setCurrentIndex(next);
+    listRef.current?.scrollToIndex({ index: next, animated: true });
+  };
+
+  // İzin reddedilse ya da hata olsa da akış devam eder: izinler sonradan da istenebilir.
+  const askAndroidPermission = async (
+    permission: Parameters<typeof PermissionsAndroid.request>[0],
+    rationale: Parameters<typeof PermissionsAndroid.request>[1],
+  ) => {
+    try {
+      await PermissionsAndroid.request(permission, rationale);
+    } catch {
+      // izin ekranı açılamadı; kullanıcı yine de devam edebilir
     }
   };
 
-  const requestLocationPermission = async () => {
-    try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-        {
-          title: 'Konum İzni',
-          message:
-            'Peticim yakınınızdaki hayvanları gösterebilmek için konum izni istiyor.',
-          buttonNeutral: 'Sonra Sor',
-          buttonNegative: 'İptal',
-          buttonPositive: 'İzin Ver',
-        },
-      );
-      nextSlide();
-    } catch (err) {
-      nextSlide();
-    }
-  };
+  const requestLocationPermission = () =>
+    askAndroidPermission(
+      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+      LOCATION_PERMISSION,
+    );
 
-  const requestNotificationPermission = async () => {
-    try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-        {
-          title: 'Bildirim İzni',
-          message:
-            'İlanlar ile ilgili güncellemeleri iletebilmek için bildirim iznine ihtiyaç bulunuyor.',
-          buttonNegative: 'İptal',
-          buttonPositive: 'İzin Ver',
-        },
-      );
-      nextSlide();
-    } catch (err) {
-      nextSlide();
-    }
-  };
+  const requestNotificationPermission = () =>
+    Platform.OS === 'ios'
+      ? requestNotificationPermissionService()
+      : askAndroidPermission(
+          PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+          NOTIFICATION_PERMISSION,
+        );
 
-  const completeOnboarding = async () => {
-    try {
-      await AsyncStorage.setItem('@onboarding_completed', 'true');
-    } catch (error) {
-    } finally {
+  const handleSlideAction = async (slideId: number) => {
+    if (slideId === 2) await requestLocationPermission();
+    if (slideId === 3) await requestNotificationPermission();
+    if (slideId === ONBOARDING_SLIDES.length) {
       onComplete();
+      return;
     }
+    nextSlide();
   };
 
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.container}>
       <FlatList
-        ref={flatListRef}
+        ref={listRef}
         style={styles.onboardingList}
         contentContainerStyle={styles.onboardingContent}
-        data={onBoardingSlides as OnBoardingSlide[]}
-        keyExtractor={item => item.id.toString()}
+        data={ONBOARDING_SLIDES}
+        keyExtractor={item => String(item.id)}
         renderItem={({ item }) => (
           <OnBoardingScreen
             data={item}

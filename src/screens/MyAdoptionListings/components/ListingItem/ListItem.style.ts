@@ -1,46 +1,68 @@
-import colors from '@utils/colors';
 import { StyleSheet } from 'react-native';
+import colors from '@utils/colors';
+
 export default StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  card: {
     backgroundColor: colors.white,
-    padding: 12,
-    borderRadius: 8,
+    borderRadius: 22,
+    padding: 14,
+    gap: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    shadowColor: colors.textPrimary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 2,
   },
-  title: {
-    color: colors.black,
-    fontFamily: 'Comfortaa-Bold',
-  },
-  animalType: {
-    color: colors.black_50,
-    fontFamily: 'Comfortaa-Medium',
-  },
-  viewsContainer: {
+  row: { flexDirection: 'row', gap: 14, alignItems: 'center' },
+  photo: { width: 80, height: 80, borderRadius: 20, overflow: 'hidden', backgroundColor: colors.border },
+  info: { flex: 1, gap: 3 },
+  topLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  statusPill: {
     flexDirection: 'row',
-    gap: 4,
     alignItems: 'center',
-    marginTop: 4,
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
   },
-  viewsText: {
-    color: colors.black_50,
-    fontFamily: 'Comfortaa-Medium',
+  statusText: { fontFamily: 'Comfortaa-Bold', fontWeight: '700', fontSize: 11 },
+  views: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  viewsText: { fontFamily: 'Comfortaa-Bold', fontWeight: '700', fontSize: 12, color: colors.primaryStrong },
+  title: { fontFamily: 'Comfortaa-Bold', fontWeight: '700', fontSize: 15, color: colors.textPrimary },
+  sub: { fontFamily: 'Comfortaa-Medium', fontWeight: '500', fontSize: 13, color: colors.textSecondary },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  metaText: { fontFamily: 'Comfortaa-Medium', fontWeight: '500', fontSize: 12, color: colors.iconMuted },
+  notice: {
+    flexDirection: 'row',
+    gap: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 12,
+    alignItems: 'flex-start',
   },
-  removeAdoptionText: {
-    color: colors.error,
-    fontFamily: 'Comfortaa-Bold',
-    fontSize: 13,
+  noticeTitle: { fontFamily: 'Comfortaa-Bold', fontWeight: '700', fontSize: 13, marginBottom: 2 },
+  noticeText: { fontFamily: 'Comfortaa-Medium', fontWeight: '500', fontSize: 12, lineHeight: 18 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8 },
+  resolveButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#E6F2FD',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 16,
   },
-  buttonLeft: { flexDirection: 'row', gap: 12, flex: 1 },
-  image: { width: 80, height: 80, borderRadius: 4 },
-  approvalText: {
-    fontFamily: 'Comfortaa-Bold',
-    fontSize: 12,
+  resolveText: { fontFamily: 'Comfortaa-Bold', fontWeight: '700', fontSize: 13, color: '#1D4ED8' },
+  deleteButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.errorSoft,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 16,
   },
-  rejectionTitle: {
-    fontFamily: 'Comfortaa-Bold',
-  },
-  rejectionText: {
-    fontFamily: 'Comfortaa-Regular',
-  }
+  deleteText: { fontFamily: 'Comfortaa-Bold', fontWeight: '700', fontSize: 13, color: '#B42318' },
 });

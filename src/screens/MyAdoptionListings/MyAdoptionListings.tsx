@@ -1,46 +1,55 @@
 import { useAuth } from '@context/AuthContext';
-import { useListings } from '@hooks/useListings';
-import React, { useEffect, useState, useCallback } from 'react';
-import { View, FlatList, ActivityIndicator } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  invalidateListings,
+  removeListingFromCache,
+  useListings,
+} from '@hooks/useListings';
+import React, { useMemo, useState } from 'react';
+import { View, FlatList } from 'react-native';
 import ListItem from './components/ListingItem';
-import { EmptyList, Button } from '@components';
+import {
+  EmptyList,
+  Button,
+  Icon,
+  ListingSkeleton,
+  ScreenHeader,
+} from '@components';
+import colors from '@utils/colors';
 import LottieView from 'lottie-react-native';
 import styles from './MyAdoptionListings.style';
-import colors from '@utils/colors';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
+import type { Filter } from 'types/common';
+import type { AppNavigation } from 'types/navigation';
 
 const MyAdoptionListings = () => {
   const { user } = useAuth();
-  const navigation = useNavigation();
-  const { listings, loadInitialListings, setListings, hasLoadedOnce } =
-    useListings();
-  const [refreshing, setRefreshing] = useState(false);
-
-  // Sayfa focus olduğunda veriyi yenile
-  useFocusEffect(
-    useCallback(() => {
-      if (user?.uid) {
-        loadInitialListings(
-          [{ field: 'userId', operator: '==', value: user?.uid }],
-          false,
-        );
-      }
-    }, [user?.uid]),
+  const navigation = useNavigation<AppNavigation>();
+  const queryClient = useQueryClient();
+  const filters = useMemo<Filter[]>(
+    () => (user?.uid ? [{ field: 'userId', operator: '==', value: user.uid }] : []),
+    [user?.uid],
   );
+  // Kullanıcının kendi ilanları (onay bekleyenler dahil), sayfa sayfa.
+  const {
+    listings,
+    isLoading,
+    isError,
+    fetchNextPage,
+    refetch,
+  } = useListings({ filters, onlyApproved: false, enabled: !!user?.uid });
+  const hasLoadedOnce = !isLoading;
+  const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await loadInitialListings(
-      [{ field: 'userId', operator: '==', value: user?.uid }],
-      false,
-      true,
-    );
+    await refetch();
     setRefreshing(false);
   };
 
   return (
-    <SafeAreaView edges={['bottom']} style={styles.container}>
+    <View style={styles.container}>
+      <ScreenHeader title="İlanlarım" />
       <FlatList
         contentContainerStyle={[
           listings.length === 0
@@ -52,16 +61,15 @@ const MyAdoptionListings = () => {
         renderItem={({ item }) => (
           <ListItem
             item={item}
-            onDeleted={(deletedId: string) => {
-              setListings((prev: any[]) =>
-                prev.filter(l => l.id !== deletedId),
-              );
+            onDeleted={deletedId => {
+              removeListingFromCache(queryClient, deletedId);
+              invalidateListings(queryClient);
             }}
           />
         )}
         ListEmptyComponent={() => {
           if (!hasLoadedOnce) {
-            return <ActivityIndicator size={'large'} color={colors.primary} />;
+            return <ListingSkeleton />;
           }
           return (
             <View style={{padding: 16}}>
@@ -74,22 +82,45 @@ const MyAdoptionListings = () => {
                     style={styles.notFoundAnimation}
                   />
                 }
-                label="Henüz bir ilanın yok"
+                label={isError ? 'İlanlar yüklenemedi' : 'Henüz bir ilanın yok'}
                 button={
-                  <Button
-                    label="Yeni Bir İlan Ekle"
-                    onPress={() => (navigation as any).navigate('AddAdoption')}
-                  />
+                  isError ? (
+                    <Button
+                      label="Tekrar Dene"
+                      shape="pill"
+                      additionalStyles={{ container: { paddingHorizontal: 28 } }}
+                      icon={<Icon name="refresh" size={20} color={colors.white} />}
+                      onPress={() => refetch()}
+                    />
+                  ) : (
+                    <Button
+                      label="Yeni Bir İlan Ekle"
+                      shape="pill"
+                      additionalStyles={{ container: { paddingHorizontal: 28 } }}
+                      icon={
+                        <Icon
+                          name="square-edit-outline"
+                          size={20}
+                          color={colors.white}
+                        />
+                      }
+                      onPress={() =>
+                        navigation.navigate('Tabs', { screen: 'AddAdoption' })
+                      }
+                    />
+                  )
                 }
               />
             </View>
           );
         }}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
+        onEndReachedThreshold={0.5}
+        onEndReached={() => fetchNextPage()}
         refreshing={refreshing}
         onRefresh={onRefresh}
       />
-    </SafeAreaView>
+    </View>
   );
 };
 

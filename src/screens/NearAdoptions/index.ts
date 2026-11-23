@@ -1,1 +1,1 @@
-export {default} from './NearAdoptions';
+export { default } from './NearAdoptions';

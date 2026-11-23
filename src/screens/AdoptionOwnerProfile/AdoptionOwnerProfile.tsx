@@ -1,50 +1,43 @@
-import React, { useEffect, useState } from 'react';
-import { View, Image, Text, FlatList } from 'react-native';
-import styles from './AdoptionOwnerProfile.style';
-import { RouteProp, useRoute } from '@react-navigation/native';
-import { getListingsByUserId } from '@firebase/listingService';
-import { useLoading } from '@context/LoadingContext';
-import { CircleButton, EmptyList, ListingItem } from '@components';
-import LottieView from 'lottie-react-native';
-import { ListingItem as ListingItemType } from 'types/global';
-import { useAuth } from '@context/AuthContext';
+import React from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { View, Image, Text, FlatList, TouchableOpacity } from 'react-native';
+import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
+import type { AppStackParamList } from 'types/navigation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import LottieView from 'lottie-react-native';
+import { getListingsByUserId } from '@services/listingService';
+import {
+  EmptyList,
+  Icon,
+  ListingItem as ListingCard,
+  ListingSkeleton,
+} from '@components';
+import type { ListingItem } from 'types/listing';
+import colors from '@utils/colors';
+import styles from './AdoptionOwnerProfile.style';
 
+const SKELETONS = [{ id: 's1' }, { id: 's2' }];
+
+/** İlan sahibinin profili: avatar, ad, hakkında yazısı ve aktif ilanları. */
 const AdoptionOwnerProfile = () => {
   const route =
-    useRoute<RouteProp<AdoptionStackParamList, 'AdoptionOwnerProfile'>>();
+    useRoute<RouteProp<AppStackParamList, 'AdoptionOwnerProfile'>>();
+  const navigation = useNavigation();
   const { ownerData } = route.params;
-  const { showLoading, hideLoading } = useLoading();
-  const { userDetails } = useAuth();
   const insets = useSafeAreaInsets();
-  const [userListings, setUserListings] = useState<ListingItemType[]>([]);
+  const { data, isLoading: loading } = useQuery({
+    queryKey: ['ownerListings', ownerData?.id],
+    queryFn: () => getListingsByUserId(ownerData!.id),
+    enabled: !!ownerData?.id,
+  });
+  const userListings = data ?? [];
 
-  const getListingsOfUser = async () => {
-    showLoading();
-    if (ownerData?.id) {
-      const listingsOfUser = await getListingsByUserId(ownerData.id);
-      setUserListings(listingsOfUser);
-    }
-    hideLoading();
-    return [];
-  };
+  if (!ownerData) return null;
 
-  useEffect(() => {
-    getListingsOfUser();
-  }, [ownerData]);
-
-  if (ownerData) {
-    return (
-      <View style={styles.container}>
-        <View
-          style={[
-            styles.backButtonContainer,
-            { top: insets.top, left: insets.left + 16 },
-          ]}
-        >
-          <CircleButton iconSize={32} backgroundColor='white' />
-        </View>
-        <View style={styles.topContainer}>
+  const header = (
+    <View>
+      <View style={[styles.hero, { paddingTop: insets.top + 56 }]}>
+        <View style={styles.avatarRing}>
           <Image
             source={
               ownerData.profilePicture?.url
@@ -53,24 +46,44 @@ const AdoptionOwnerProfile = () => {
             }
             style={styles.avatar}
           />
-          <Text style={styles.nameSurname}>
-            {ownerData.name} {ownerData.surname}
+        </View>
+        <Text style={styles.nameSurname} numberOfLines={1}>
+          {ownerData.name} {ownerData.surname}
+        </Text>
+        {!!ownerData.bio && <Text style={styles.bioText}>{ownerData.bio}</Text>}
+        <View style={styles.statPill}>
+          <Icon name="paw" size={15} color={colors.primaryStrong} />
+          <Text style={styles.statText}>
+            {loading ? '...' : userListings.filter(l => l.status !== 'resolved').length} aktif ilan
           </Text>
         </View>
-        {ownerData.bio && <Text style={styles.bioText}>{ownerData.bio}</Text>}
-        {userListings && userListings.length > 0 && (
-          <Text style={styles.listingLength}>{userListings.length} ilan</Text>
-        )}
-        <FlatList
-          style={{ paddingTop: 12 }}
-          data={userListings}
-          renderItem={({ item }) => (
-            <ListingItem
-              data={item}
-              favorited={userDetails?.favorites?.includes(item.id) || false}
-            />
-          )}
-          ListEmptyComponent={() => (
+      </View>
+      <Text style={styles.sectionTitle}>İlanları</Text>
+    </View>
+  );
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={loading ? SKELETONS : userListings}
+        keyExtractor={item => item.id}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={header}
+        contentContainerStyle={styles.content}
+        ItemSeparatorComponent={() => <View style={styles.divider} />}
+        renderItem={({ item }) =>
+          loading ? (
+            <View style={styles.cardWrapper}>
+              <ListingSkeleton />
+            </View>
+          ) : (
+            <View style={styles.cardWrapper}>
+              <ListingCard data={item as ListingItem} />
+            </View>
+          )
+        }
+        ListEmptyComponent={
+          loading ? null : (
             <EmptyList
               label="İlanı bulunmuyor"
               image={
@@ -82,12 +95,18 @@ const AdoptionOwnerProfile = () => {
                 />
               }
             />
-          )}
-          ItemSeparatorComponent={() => <View style={styles.divider} />}
-        />
-      </View>
-    );
-  }
+          )
+        }
+      />
+      <TouchableOpacity
+        activeOpacity={0.8}
+        style={[styles.backButton, { top: insets.top + 8 }]}
+        onPress={() => navigation.goBack()}
+      >
+        <Icon name="chevron-left" size={26} color={colors.primaryStrong} />
+      </TouchableOpacity>
+    </View>
+  );
 };
 
 export default AdoptionOwnerProfile;

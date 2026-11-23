@@ -1,127 +1,185 @@
-import { useLoading } from '@context/LoadingContext';
-import { getNearbyListings } from '@firebase/listingService';
-import useLocation from '@hooks/useLocation';
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, View, Text, Image, TouchableOpacity } from 'react-native';
-import MapView, { Callout, Circle, Marker } from 'react-native-maps';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, Icon } from '@components';
-
-import styles from './NearAdoptions.style';
-import colors from '@utils/colors';
+import React, { useState } from 'react';
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import MapView, { Circle, Marker } from 'react-native-maps';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ListingItem } from 'types/global';
+import { useLoading } from '@context/LoadingContext';
+import { Button, Icon } from '@components';
+import colors from '@utils/colors';
+import type { ListingItem } from 'types/listing';
+import type { AppNavigation } from 'types/navigation';
+import NearListingCard from './components/NearListingCard';
+import { NEARBY_RADIUS_KM, useNearbyListings } from './hooks/useNearbyListings';
+import styles from './NearAdoptions.style';
 
 const NearAdoptions = () => {
-  const [coordinates, setCoordinates] = useState<{
-    longitude: number;
-    latitude: number;
-  } | null>(null);
-  const [nearbyListings, setNearbyListings] = useState<ListingItem[]>([]);
-  const { getLocationInfo } = useLocation();
+  const [selected, setSelected] = useState<ListingItem | null>(null);
+  const [mode, setMode] = useState<'map' | 'list'>('map');
+  const { coordinates, nearbyListings, locate } = useNearbyListings();
   const { isLoading } = useLoading();
-  const navigation =
-    useNavigation<
-      NativeStackNavigationProp<AdoptionStackParamList, 'AdoptionDetails'>
-    >();
+  const insets = useSafeAreaInsets();
+  const navigation = useNavigation<AppNavigation>();
 
-  const fetchNearbyListings = async () => {
-    const locationInfo = await getLocationInfo();
-    if (!locationInfo) return;
-    const { latitude, longitude } = locationInfo;
-    setCoordinates({ latitude, longitude });
-    const nearby = await getNearbyListings({ latitude, longitude }, 5);
-    setNearbyListings(nearby);
-  };
-
-  useEffect(() => {
-    fetchNearbyListings();
-  }, []);
+  const openDetails = (data: ListingItem) =>
+    navigation.navigate('AdoptionDetails', { data });
 
   if (isLoading) return null;
 
   if (!coordinates) {
     return (
-      <View style={styles.loadingContainer}>
-        <Text style={styles.locationPermissionText}>
-          Konum bilgisine erişilemiyor. Lütfen uygulama ayarlarından konum
-          iznini aktifleştirin.
-        </Text>
-        <View>
-          <Button
-            label="Tekrar Dene"
-            onPress={() => fetchNearbyListings()}
-            icon={
-              <Icon name="refresh" color={colors.white} size={24} type="ion" />
-            }
+      <View style={[styles.loadingContainer, { paddingTop: insets.top }]}>
+        <View style={styles.permissionCircle}>
+          <Icon
+            name="map-marker-off-outline"
+            size={38}
+            color={colors.primaryStrong}
           />
         </View>
+        <Text style={styles.permissionTitle}>Konum alınamadı</Text>
+        <Text style={styles.locationPermissionText}>
+          Yakınındaki ilanları görmek için uygulama ayarlarından konum iznini
+          açman gerekiyor.
+        </Text>
+        <Button
+          label="Tekrar Dene"
+          shape="pill"
+          backgroundColor={colors.primaryLight}
+          additionalStyles={{ container: styles.retryButton }}
+          icon={<Icon name="refresh" size={20} color={colors.white} />}
+          onPress={locate}
+        />
       </View>
     );
-  } else {
-    return (
-      <SafeAreaView edges={['bottom']} style={styles.container}>
-        <MapView
-          style={styles.map}
-          region={{
-            latitude: coordinates.latitude,
-            longitude: coordinates.longitude,
-            latitudeDelta: 0.1,
-            longitudeDelta: 0.1,
-          }}
-          toolbarEnabled={false}
-          showsUserLocation={true}
-        >
-          <Circle
-            center={coordinates}
-            radius={5000}
-            strokeWidth={2}
-            strokeColor="#FFFFFF"
-            fillColor="rgba(121, 22, 218, 0.2)"
-          />
-          {nearbyListings.map(l => (
-            <Marker
-              key={l.id.toString()}
-              coordinate={{
-                latitude: l.address.latitude,
-                longitude: l.address.longitude,
-              }}
-            >
-              <Callout
-                tooltip
-                onPress={() =>
-                  navigation.navigate('AdoptionDetails', { data: l })
-                }
-              >
-                <View style={styles.calloutContainer}>
-                  <View style={styles.calloutContentContainer}>
-                    <Text style={styles.calloutTitle}>{l.title}</Text>
-                    <Text style={styles.calloutSubtitle}>
-                      {l.animalType} - {l.animalBreed}
-                    </Text>
-                  </View>
-
-                  <View style={styles.calloutButton}>
-                    <Text style={styles.calloutButtonText}>İlanı Gör</Text>
-                  </View>
-                </View>
-              </Callout>
-            </Marker>
-          ))}
-        </MapView>
-        {nearbyListings && (
-          <View style={styles.nearbyListingsTextContainer}>
-            <Text style={styles.nearbyListingsText}>
-              {nearbyListings.length === 0
-                ? 'Yakınınızda ilan bulunmuyor 😿'
-                : `Yakınınızda ${nearbyListings.length} ilan bulunuyor 🐈`}
-            </Text>
-          </View>
-        )}
-      </SafeAreaView>
-    );
   }
+
+  const countText =
+    nearbyListings.length === 0
+      ? 'Yakınında ilan bulunmuyor'
+      : `Yakınında ${nearbyListings.length} ilan bulunuyor`;
+
+  return (
+    <View style={styles.container}>
+      <MapView
+        style={StyleSheet.absoluteFill}
+        region={{
+          latitude: coordinates.latitude,
+          longitude: coordinates.longitude,
+          latitudeDelta: 0.1,
+          longitudeDelta: 0.1,
+        }}
+        toolbarEnabled={false}
+        showsUserLocation
+        onPress={e => {
+          // iOS'ta pine dokunmak haritanın onPress'ini de tetikleyebilir; onu yok say.
+          if (e.nativeEvent.action !== 'marker-press') setSelected(null);
+        }}
+      >
+        <Circle
+          center={coordinates}
+          radius={NEARBY_RADIUS_KM * 1000}
+          strokeWidth={2}
+          strokeColor="#FFFFFF"
+          fillColor="rgba(121, 22, 218, 0.2)"
+        />
+        {nearbyListings.map(l => (
+          <Marker
+            key={l.id}
+            coordinate={{
+              latitude: l.address.latitude,
+              longitude: l.address.longitude,
+            }}
+            onPress={e => {
+              e.stopPropagation();
+              setSelected(l);
+            }}
+          >
+            <View
+              style={[styles.pin, selected?.id === l.id && styles.pinSelected]}
+            >
+              <Icon
+                name="paw"
+                size={selected?.id === l.id ? 22 : 18}
+                color={colors.white}
+              />
+            </View>
+          </Marker>
+        ))}
+      </MapView>
+
+      {mode === 'map' && (
+        <View style={[styles.countPill, { top: insets.top + 64 }]}>
+          <Icon name="paw" size={14} color={colors.primaryStrong} />
+          <Text style={styles.countText}>{countText}</Text>
+        </View>
+      )}
+
+      {mode === 'map' && !!selected && (
+        <NearListingCard
+          item={selected}
+          floating
+          bottomInset={insets.bottom}
+          onPress={openDetails}
+        />
+      )}
+
+      {mode === 'list' && (
+        <View style={styles.listOverlay}>
+          <FlatList
+            data={nearbyListings}
+            keyExtractor={l => l.id}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={[
+              styles.listContent,
+              { paddingTop: insets.top + 72 },
+            ]}
+            ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+            ListHeaderComponent={
+              <Text style={styles.listCount}>{countText}</Text>
+            }
+            ListEmptyComponent={
+              <Text style={styles.listEmpty}>
+                {NEARBY_RADIUS_KM} km çevrende henüz ilan bulunmuyor.
+              </Text>
+            }
+            renderItem={({ item }) => (
+              <NearListingCard item={item} onPress={openDetails} />
+            )}
+          />
+        </View>
+      )}
+
+      <View style={[styles.modeToggle, { top: insets.top + 12 }]}>
+        {(['map', 'list'] as const).map(m => (
+          <TouchableOpacity
+            key={m}
+            activeOpacity={0.8}
+            onPress={() => {
+              setMode(m);
+              setSelected(null);
+            }}
+            style={[styles.modeOption, mode === m && styles.modeOptionActive]}
+          >
+            <Icon
+              name={m === 'map' ? 'map-outline' : 'format-list-bulleted'}
+              size={17}
+              color={mode === m ? colors.white : colors.iconMuted}
+            />
+            <Text
+              style={[styles.modeText, mode === m && styles.modeTextActive]}
+            >
+              {m === 'map' ? 'Harita' : 'Liste'}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+    </View>
+  );
 };
 
 export default NearAdoptions;

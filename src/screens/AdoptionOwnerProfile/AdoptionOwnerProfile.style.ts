@@ -1,40 +1,85 @@
-import { StyleSheet } from "react-native";
-import colors from '@utils/colors'
+import { StyleSheet } from 'react-native';
+import colors from '@utils/colors';
+
 export default StyleSheet.create({
-    container: {
-        flex: 1,
-        padding: 16,
-        backgroundColor: colors.background,
-    },
-    avatar: {
-        width: 120,
-        height: 120,
-        borderRadius: 60,
-        borderWidth: 3,
-        borderColor: colors.primary,
-    },
-    nameSurname: {
-        fontFamily: 'Comfortaa-Bold',
-        fontSize: 18,
-    },
-    topContainer: {
-        alignItems: 'center',
-        gap: 8,
-    },
-    listingLength: {
-        textAlign: 'center',
-        fontFamily: 'Comfortaa-SemiBold',
-        color: colors.black_50,
-    },
-    bioText: {
-        fontFamily: 'Comfortaa-SemiBold',
-        textAlign: 'center',
-        fontSize: 13,
-    },
-    divider: {
-        height: 12,
-    },
-    backButtonContainer: {
-        position: "absolute",
-    },
+  container: { flex: 1, backgroundColor: colors.screenBackground },
+  content: { paddingBottom: 40 },
+  hero: {
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 24,
+    paddingBottom: 24,
+    backgroundColor: colors.primarySoft,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+  },
+  avatarRing: {
+    padding: 4,
+    borderRadius: 60,
+    backgroundColor: colors.white,
+    shadowColor: colors.primaryStrong,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  avatar: { width: 96, height: 96, borderRadius: 48 },
+  nameSurname: {
+    fontFamily: 'Comfortaa-Bold',
+    fontWeight: '700',
+    fontSize: 20,
+    color: colors.textPrimary,
+    marginTop: 4,
+  },
+  bioText: {
+    fontFamily: 'Comfortaa-Medium',
+    fontWeight: '500',
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: 'center',
+    color: colors.textSecondary,
+  },
+  statPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.white,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 16,
+    marginTop: 4,
+  },
+  statText: {
+    fontFamily: 'Comfortaa-Bold',
+    fontWeight: '700',
+    fontSize: 12,
+    color: colors.primaryStrong,
+  },
+  sectionTitle: {
+    fontFamily: 'Comfortaa-Bold',
+    fontWeight: '700',
+    fontSize: 16,
+    color: colors.textPrimary,
+    paddingHorizontal: 16,
+    marginTop: 20,
+    marginBottom: 12,
+  },
+  cardWrapper: { paddingHorizontal: 16 },
+  divider: { height: 12 },
+  notFoundAnimation: { width: 160, height: 160 },
+  backButton: {
+    position: 'absolute',
+    left: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: colors.textPrimary,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 4,
+  },
 });

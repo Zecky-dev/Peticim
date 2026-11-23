@@ -13,7 +13,7 @@ const rc = getRemoteConfig();
 // Set Remote Config defaults
 rc.setDefaults({
   latest_app_version: '1.0.0',
-  minimum_required_app_version: '1.0.0',
+  minimum_app_version: '1.0.0',
 });
 
 export { app, auth, db, cm, rc };

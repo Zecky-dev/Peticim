@@ -12,7 +12,7 @@ const Stack = createNativeStackNavigator<AuthStackParamList>();
 
 /** Oturum açılmamış kullanıcının ekranları. */
 const AuthStack = () => (
-  <Stack.Navigator screenOptions={{ headerShown: false }}>
+  <Stack.Navigator screenOptions={{ headerShown: false, fullScreenGestureEnabled: true }}>
     <Stack.Screen name="AuthMethodChoice" component={AuthMethodChoice} />
     <Stack.Screen name="Login" component={Login} />
     <Stack.Screen name="Register" component={Register} />

@@ -13,9 +13,15 @@ const Stack = createNativeStackNavigator();
 
 /** Giriş yapmış kullanıcının kök yığını: sekmeler + üstlerine açılan detay/alt sayfalar. */
 const AppStack = () => (
-  <Stack.Navigator screenOptions={{ headerShown: false }}>
+  // iOS: geri hareketi yalnızca ekran kenarından değil, ekranın her yerinden kaydırarak çalışır.
+  <Stack.Navigator screenOptions={{ headerShown: false, fullScreenGestureEnabled: true }}>
     <Stack.Screen name="Tabs" component={AppTabs} />
-    <Stack.Screen name="AdoptionDetails" component={AdoptionDetails} />
+    {/* Üstteki fotoğraf galerisi yatay kaydırıldığı için burada yalnızca kenardan geri gidilir. */}
+    <Stack.Screen
+      name="AdoptionDetails"
+      component={AdoptionDetails}
+      options={{ fullScreenGestureEnabled: false }}
+    />
     <Stack.Screen name="AdoptionOwnerProfile" component={AdoptionOwnerProfile} />
     <Stack.Screen name="Notifications" component={Notifications} />
     <Stack.Screen name="AccountDetails" component={AccountDetails} />

@@ -53,9 +53,13 @@ export const useAppBootstrap = (navigationRef: NavigationRef) => {
     const unsubscribeOpened = listenNotificationOpened();
 
     const backHandler = BackHandler.addEventListener('hardwareBackPress', () => {
-      // Geri gidilebiliyorsa çıkış sorulmaz; React Navigation kendi işleyicisiyle geri gider.
+      // Geri gidilebiliyorsa doğrudan geri gidilir (başka bir dinleyicinin sırasına/davranışına bağlı kalmaz);
+      // yalnızca kök ekranda çıkış sorulur.
       const nav = navigationRef.current;
-      if (nav?.isReady() && nav.canGoBack()) return false;
+      if (nav?.isReady() && nav.canGoBack()) {
+        nav.goBack();
+        return true;
+      }
       confirmExit();
       return true;
     });

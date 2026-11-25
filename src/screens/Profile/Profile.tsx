@@ -11,6 +11,7 @@ import { requestReviewFromSettings } from '@utils/appReview';
 import { getAppVersion } from '@utils/appVersion';
 import colors from '@utils/colors';
 import type { AppNavigation } from 'types/navigation';
+import AvatarPreview from './components/AvatarPreview';
 import MenuItem from './components/MenuItem';
 import ProfileEmail from './components/ProfileEmail';
 import WebViewModal from './components/WebViewModal';
@@ -25,6 +26,7 @@ const Profile = () => {
   const topInset = useTopInset();
   const navigation = useNavigation<AppNavigation>();
   const photo = useProfilePhoto();
+  const [previewVisible, setPreviewVisible] = useState(false);
   const [donateVisible, setDonateVisible] = useState(false);
   const [donateWebVisible, setDonateWebVisible] = useState(false);
   const [logoutVisible, setLogoutVisible] = useState(false);
@@ -44,6 +46,11 @@ const Profile = () => {
           activeOpacity={0.85}
           style={styles.avatarWrap}
           onPress={photo.openSheet}
+          // Basılı tutunca (yaklaşık 0,4 sn) büyütülmüş önizleme açılır.
+          onLongPress={() => setPreviewVisible(true)}
+          delayLongPress={400}
+          accessibilityLabel="Profil fotoğrafı"
+          accessibilityHint="Değiştirmek için dokunun, büyütmek için basılı tutun"
         >
           <View style={styles.avatarRing}>
             <Image
@@ -55,9 +62,15 @@ const Profile = () => {
               style={styles.avatar}
             />
           </View>
-          <View style={styles.cameraBadge}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            hitSlop={8}
+            style={styles.cameraBadge}
+            onPress={photo.openSheet}
+            accessibilityLabel="Profil fotoğrafını değiştir"
+          >
             <Icon name="camera-outline" size={17} color={colors.white} />
-          </View>
+          </TouchableOpacity>
         </TouchableOpacity>
 
         <Text style={styles.nameSurname}>
@@ -136,6 +149,14 @@ const Profile = () => {
           />
         </View>
       </ScrollView>
+
+      <AvatarPreview
+        visible={previewVisible}
+        uri={photo.avatarUri}
+        name={`${userDetails?.name ?? ''} ${userDetails?.surname ?? ''}`.trim()}
+        onClose={() => setPreviewVisible(false)}
+        onChangePress={photo.openSheet}
+      />
 
       <OptionSheet
         visible={photo.sheetVisible}

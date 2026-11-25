@@ -1,12 +1,21 @@
-import React, { useState } from 'react';
-import { Text, View, ScrollView, TouchableOpacity } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Text, View, TouchableOpacity } from 'react-native';
 import styles from './AccountDetails.style';
-import { Button, Icon, Input, ScreenHeader } from '@components';
+import {
+  Button,
+  Icon,
+  Input,
+  KeyboardAvoidingScreen,
+  KeyboardAwareScrollView,
+  ScreenHeader,
+  ScrollSection,
+} from '@components';
+import type { KeyboardAwareScrollViewHandle } from '@components/KeyboardAwareScrollView';
 import { useAuth } from '@context/AuthContext';
 import { Formik } from 'formik';
 import { accountDetailsValidationSchema } from './validation';
 import useLocation from '@hooks/useLocation';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '@hooks/useBottomInset';
 import { useUpdateProfile } from './hooks/useUpdateProfile';
 import type { AccountFormValues } from './types';
 import colors from '@utils/colors';
@@ -17,9 +26,10 @@ const EMPTY_ADDRESS = { formattedAddress: '', latitude: -1, longitude: -1 };
 const AccountDetails = () => {
   const { userDetails } = useAuth();
   const { getLocationInfo } = useLocation();
-  const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(16);
   const updateProfile = useUpdateProfile();
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const scrollRef = useRef<KeyboardAwareScrollViewHandle>(null);
 
   const initialValues: AccountFormValues = {
     name: userDetails?.name ?? '',
@@ -52,8 +62,8 @@ const AccountDetails = () => {
           touched,
           setFieldValue,
         }) => (
-          <>
-            <ScrollView
+          <KeyboardAvoidingScreen>
+            <KeyboardAwareScrollView ref={scrollRef}
               style={{ flex: 1 }}
               keyboardShouldPersistTaps="handled"
               automaticallyAdjustKeyboardInsets
@@ -61,7 +71,7 @@ const AccountDetails = () => {
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.content}
             >
-              <View style={styles.card}>
+              <ScrollSection style={styles.card}>
                 <View style={styles.cardHeader}>
                   <View style={styles.cardIcon}>
                     <Icon
@@ -143,9 +153,9 @@ const AccountDetails = () => {
                     }
                   />
                 </View>
-              </View>
+              </ScrollSection>
 
-              <View style={styles.card}>
+              <ScrollSection style={styles.card}>
                 <View style={styles.cardHeader}>
                   <View style={styles.cardIcon}>
                     <Icon
@@ -194,9 +204,9 @@ const AccountDetails = () => {
                       : 'Mevcut Konumumu Kullan'}
                   </Text>
                 </TouchableOpacity>
-              </View>
+              </ScrollSection>
 
-              <View style={styles.card}>
+              <ScrollSection style={styles.card}>
                 <View style={styles.cardHeader}>
                   <View style={styles.cardIcon}>
                     <Icon
@@ -229,13 +239,13 @@ const AccountDetails = () => {
                   }}
                   maxLength={120}
                 />
-              </View>
-            </ScrollView>
+              </ScrollSection>
+            </KeyboardAwareScrollView>
 
             <View
               style={[
                 styles.footer,
-                { paddingBottom: Math.max(insets.bottom, 12) },
+                { paddingBottom: bottomInset },
               ]}
             >
               <Button
@@ -246,10 +256,12 @@ const AccountDetails = () => {
                 onPress={() => {
                   setIsSubmitted(true);
                   handleSubmit();
+                  // Doğrulama hatası varsa ilk hataya kaydır.
+                  scrollRef.current?.scrollToFirstError();
                 }}
               />
             </View>
-          </>
+          </KeyboardAvoidingScreen>
         )}
       </Formik>
     </View>

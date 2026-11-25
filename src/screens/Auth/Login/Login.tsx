@@ -1,11 +1,8 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
 } from 'react-native';
 import {
   useNavigation,
@@ -22,8 +19,11 @@ import {
   Button,
   Icon,
   Input,
+  KeyboardAvoidingScreen,
+  KeyboardAwareScrollView,
   ScreenHeader,
 } from '@components';
+import type { KeyboardAwareScrollViewHandle } from '@components/KeyboardAwareScrollView';
 import IconBadge from '../components/IconBadge';
 import TextLink from '../components/TextLink';
 import colors from '@utils/colors';
@@ -36,6 +36,7 @@ const Login = () => {
   const { login, refreshUserDetails } = useAuth();
 
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const scrollRef = useRef<KeyboardAwareScrollViewHandle>(null);
   const initialValues = {
     email: route.params?.prefilledEmail || '',
     password: '',
@@ -59,11 +60,8 @@ const Login = () => {
   return (
     <View style={styles.container}>
       <ScreenHeader title="E-posta ile Giriş" />
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView
+      <KeyboardAvoidingScreen iosBehavior="padding">
+        <KeyboardAwareScrollView ref={scrollRef}
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -150,6 +148,8 @@ const Login = () => {
                   onPress={() => {
                     setIsSubmitted(true);
                     handleSubmit();
+                    // Doğrulama hatası varsa ilk hataya kaydır.
+                    scrollRef.current?.scrollToFirstError();
                   }}
                 />
               </View>
@@ -164,8 +164,8 @@ const Login = () => {
               onPress={() => navigation.navigate('Register')}
             />
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
+      </KeyboardAvoidingScreen>
     </View>
   );
 };

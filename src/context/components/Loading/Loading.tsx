@@ -19,6 +19,8 @@ const Loading = ({ isVisible }: LoadingProps) => {
       animationOut="fadeOut"
       animationInTiming={150}
       animationOutTiming={150}
+      useNativeDriver
+      useNativeDriverForBackdrop
     >
       <View style={styles.card}>
         <ActivityIndicator size="small" color={colors.primaryLight} />

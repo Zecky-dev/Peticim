@@ -105,12 +105,6 @@ export default StyleSheet.create({
     fontWeight: '700',
     fontSize: 16,
   },
-  bigUploadSub: {
-    color: colors.iconMuted,
-    fontFamily: 'Comfortaa-Medium',
-    fontWeight: '500',
-    fontSize: 12,
-  },
   stepperRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,6 +1,10 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Icon } from '@components';
+import {
+  Icon,
+  ErrorAnchor,
+  ScrollSection,
+} from '@components';
 import colors from '@utils/colors';
 import PhotoGrid from '../PhotoGrid';
 import TipsCard from '../TipsCard';
@@ -30,7 +34,7 @@ const PhotosStep = ({ form, error, photos }: PhotosStepProps) => {
   const count = form.values.photos.length;
   return (
     <>
-      <View style={styles.card}>
+      <ScrollSection style={styles.card}>
         <View style={styles.cardHeader}>
           <View style={styles.cardIcon}>
             <Icon name="image-multiple-outline" size={22} color={colors.primaryStrong} />
@@ -61,9 +65,6 @@ const PhotosStep = ({ form, error, photos }: PhotosStepProps) => {
               <Icon name="image-plus" size={34} color={colors.primaryStrong} />
             </View>
             <Text style={styles.bigUploadTitle}>Fotoğraf Ekle</Text>
-            <Text style={styles.bigUploadSub}>
-              Kameradan çekin veya galeriden en fazla {MAX_PHOTOS} fotoğraf seçin
-            </Text>
           </TouchableOpacity>
         )}
 
@@ -77,7 +78,7 @@ const PhotosStep = ({ form, error, photos }: PhotosStepProps) => {
             <Text style={styles.addPhotoText}>Yeni Fotoğraf Ekle</Text>
           </TouchableOpacity>
         )}
-        {!!error('photos') && <Text style={styles.errorText}>{error('photos')}</Text>}
+        {!!error('photos') && <ErrorAnchor><Text style={styles.errorText}>{error('photos')}</Text></ErrorAnchor>}
 
         {count > 0 && (
           <View style={styles.infoNote}>
@@ -89,7 +90,7 @@ const PhotosStep = ({ form, error, photos }: PhotosStepProps) => {
             </Text>
           </View>
         )}
-      </View>
+      </ScrollSection>
 
       {count === 0 && <TipsCard title="İyi Bir İlan İçin" tips={PHOTO_TIPS} />}
     </>

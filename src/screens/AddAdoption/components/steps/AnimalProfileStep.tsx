@@ -1,6 +1,10 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Icon } from '@components';
+import {
+  Icon,
+  ErrorAnchor,
+  ScrollSection,
+} from '@components';
 import colors from '@utils/colors';
 import type { ListingGender } from 'types/listing';
 import SegmentedToggle from '../SegmentedToggle';
@@ -75,10 +79,10 @@ const AnimalProfileStep = ({ form, error }: StepProps) => {
           );
         })}
       </View>
-      {!!error('gender') && <Text style={styles.errorText}>{error('gender')}</Text>}
+      {!!error('gender') && <ErrorAnchor><Text style={styles.errorText}>{error('gender')}</Text></ErrorAnchor>}
 
       {!isLost && (
-        <View style={styles.card}>
+        <ScrollSection style={styles.card}>
           <Text style={styles.fieldLabel}>
             Yaş <Text style={styles.required}>*</Text>
           </Text>
@@ -104,12 +108,12 @@ const AnimalProfileStep = ({ form, error }: StepProps) => {
               <Icon name="plus" size={26} color={colors.primaryStrong} />
             </TouchableOpacity>
           </View>
-          {!!error('age') && <Text style={styles.errorText}>{error('age')}</Text>}
-        </View>
+          {!!error('age') && <ErrorAnchor><Text style={styles.errorText}>{error('age')}</Text></ErrorAnchor>}
+        </ScrollSection>
       )}
 
       {showHealth && (
-        <View style={styles.card}>
+        <ScrollSection style={styles.card}>
           <View style={styles.cardHeader}>
             <Icon name="shield-plus-outline" size={24} color={colors.primaryStrong} />
             <Text style={styles.cardTitle}>Sağlık Durumu</Text>
@@ -124,7 +128,7 @@ const AnimalProfileStep = ({ form, error }: StepProps) => {
             value={values.sterilized}
             onChange={value => form.setFieldValue('sterilized', value)}
           />
-        </View>
+        </ScrollSection>
       )}
       {!isLost && !showHealth && <TipsCard title="Bilmek İyi Olur" tips={AGE_TIPS} />}
     </>

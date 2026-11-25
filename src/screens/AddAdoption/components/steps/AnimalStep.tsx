@@ -1,6 +1,12 @@
 import React, { useMemo } from 'react';
 import { Text, View } from 'react-native';
-import { AnimalTile, Icon, Picker } from '@components';
+import {
+  AnimalTile,
+  Icon,
+  Picker,
+  ErrorAnchor,
+  ScrollSection,
+} from '@components';
 import { ANIMAL_IMAGES } from '@constants/animalImages';
 import colors from '@utils/colors';
 import type { PickerItem } from 'types/common';
@@ -33,7 +39,7 @@ const AnimalStep = ({ form, error }: StepProps) => {
 
   return (
     <>
-      <View style={styles.card}>
+      <ScrollSection style={styles.card}>
         <View style={styles.cardHeader}>
           <View style={styles.cardIcon}>
             <Icon name="paw" size={22} color={colors.primaryStrong} />
@@ -63,11 +69,11 @@ const AnimalStep = ({ form, error }: StepProps) => {
           ))}
         </View>
         {!!error('animalType') && (
-          <Text style={styles.errorText}>{error('animalType')}</Text>
+          <ErrorAnchor><Text style={styles.errorText}>{error('animalType')}</Text></ErrorAnchor>
         )}
-      </View>
+      </ScrollSection>
 
-      <View style={styles.card}>
+      <ScrollSection style={styles.card}>
         <View style={styles.cardHeader}>
           <View style={styles.cardIcon}>
             <Icon name="shape-outline" size={22} color={colors.primaryStrong} />
@@ -95,7 +101,7 @@ const AnimalStep = ({ form, error }: StepProps) => {
             error={error('animalBreed')}
           />
         )}
-      </View>
+      </ScrollSection>
     </>
   );
 };

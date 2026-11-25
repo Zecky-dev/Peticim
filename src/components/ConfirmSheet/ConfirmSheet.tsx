@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Platform, Text, TouchableOpacity, View } from 'react-native';
 import Modal from 'react-native-modal';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '@hooks/useBottomInset';
 import Icon from '@components/Icon';
 import Button from '@components/Button';
 import colors from '@utils/colors';
@@ -43,7 +43,7 @@ const ConfirmSheet = ({
   tone = 'danger',
   confirmIcon,
 }: ConfirmSheetProps) => {
-  const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(16);
   const { solid, soft } = TONES[tone];
   const confirmPending = useRef(false);
 
@@ -72,9 +72,13 @@ const ConfirmSheet = ({
       onBackdropPress={onClose}
       onBackButtonPress={onClose}
       backdropOpacity={0.5}
+      // Yerel sürücü: animasyon JS iş parçacığından bağımsız çalışır (Android'de akıcı açılış).
+      useNativeDriver
       useNativeDriverForBackdrop
+      hideModalContentWhileAnimating
+      statusBarTranslucent
     >
-      <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+      <View style={[styles.sheet, { paddingBottom: bottomInset + 8 }]}>
         <View style={styles.grabber} />
         <TouchableOpacity hitSlop={12} onPress={onClose} style={styles.close}>
           <Icon name="close" size={18} color={colors.iconMuted} />

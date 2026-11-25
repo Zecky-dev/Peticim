@@ -72,8 +72,9 @@ const ForgotPassword = () => {
       <View
         style={[
           styles.flex,
-          // Animasyonsuz: klavye açılır açılmaz içerik anında yukarı çıkar.
-          Platform.OS === 'ios' && { paddingBottom: keyboardHeight },
+          // Animasyonsuz: klavye açılır açılmaz içerik anında yukarı çıkar (Android 15+ pencereyi küçültmediği için
+          // iki platformda da elle eklenir).
+          { paddingBottom: keyboardHeight },
         ]}
       >
         <View style={styles.body}>

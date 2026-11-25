@@ -15,6 +15,7 @@ import styles from './Picker.style';
 import Icon from '@components/Icon';
 import colors from '@utils/colors';
 import Alert from '@components/Alert';
+import ScrollSection from '@components/KeyboardAwareScrollView/ScrollSection';
 
 
 type PickerProps = {
@@ -65,7 +66,7 @@ const Picker = ({
 
   return (
     <>
-      <View style={styles.pickerButtonContainer}>
+      <ScrollSection style={styles.pickerButtonContainer}>
         <View style={[styles.pickerContainer, additionalStyles?.pickerContainer]}>
           {!hideLabel && (
             <Text style={[styles.pickerLabel, additionalStyles?.pickerLabel]}>{label}</Text>
@@ -106,7 +107,7 @@ const Picker = ({
           </Pressable>
         </View>
         {error && <Alert withIcon={false} message={error} />}
-      </View>
+      </ScrollSection>
 
       <AppModal
         visible={pickerModalVisible}

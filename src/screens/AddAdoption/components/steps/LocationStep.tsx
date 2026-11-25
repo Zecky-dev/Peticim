@@ -1,6 +1,11 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Alert, Icon, Picker } from '@components';
+import {
+  Alert,
+  Icon,
+  Picker,
+  ScrollSection,
+} from '@components';
 import colors from '@utils/colors';
 import TipsCard from '../TipsCard';
 import type { useAddressPicker } from '../../hooks/useAddressPicker';
@@ -24,7 +29,7 @@ const LocationStep = ({ form, picker }: LocationStepProps) => {
 
   return (
     <>
-      <View style={styles.card}>
+      <ScrollSection style={styles.card}>
         <View style={styles.cardHeader}>
           <View style={styles.cardIcon}>
             <Icon name="map-marker-outline" size={22} color={colors.primaryStrong} />
@@ -80,7 +85,7 @@ const LocationStep = ({ form, picker }: LocationStepProps) => {
           </View>
         )}
         {!!addressError && <Alert withIcon={false} message={String(addressError)} />}
-      </View>
+      </ScrollSection>
       <TipsCard title="Konum Nerede Görünür?" tips={LOCATION_TIPS} />
     </>
   );

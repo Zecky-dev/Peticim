@@ -1,10 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
 import { Formik } from 'formik';
 import type { AuthNavigation } from 'types/navigation';
@@ -18,8 +15,11 @@ import {
   Button,
   Icon,
   Input,
+  KeyboardAvoidingScreen,
+  KeyboardAwareScrollView,
   ScreenHeader,
 } from '@components';
+import type { KeyboardAwareScrollViewHandle } from '@components/KeyboardAwareScrollView';
 import IconBadge from '../components/IconBadge';
 import TextLink from '../components/TextLink';
 import LegalModal, { LegalDocType } from '../components/LegalModal';
@@ -29,6 +29,7 @@ import styles from './Register.style';
 const Register = () => {
   const { register } = useAuth();
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const scrollRef = useRef<KeyboardAwareScrollViewHandle>(null);
   const [accepted, setAccepted] = useState(false);
   const [legalVisible, setLegalVisible] = useState(false);
   const [legalType, setLegalType] = useState<LegalDocType>('terms');
@@ -67,11 +68,8 @@ const Register = () => {
   return (
     <View style={styles.container}>
       <ScreenHeader title="Kayıt Ol" />
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView
+      <KeyboardAvoidingScreen iosBehavior="padding">
+        <KeyboardAwareScrollView ref={scrollRef}
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -200,6 +198,8 @@ const Register = () => {
                   onPress={() => {
                     setIsSubmitted(true);
                     handleSubmit();
+                    // Doğrulama hatası varsa ilk hataya kaydır.
+                    scrollRef.current?.scrollToFirstError();
                   }}
                 />
               </View>
@@ -213,8 +213,8 @@ const Register = () => {
               onPress={() => navigation.goBack()}
             />
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
+      </KeyboardAvoidingScreen>
       <LegalModal
         visible={legalVisible}
         type={legalType}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '@hooks/useBottomInset';
 import { Button, Icon } from '@components';
 import colors from '@utils/colors';
 import { TOTAL_STEPS } from '../../constants';
@@ -15,7 +15,7 @@ type StepFooterProps = {
 
 /** Sabit alt eylem çubuğu: geri / devam et / yayınla. */
 const StepFooter = ({ step, onBack, onNext, onSubmit }: StepFooterProps) => {
-  const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(16);
   const isLast = step === TOTAL_STEPS;
 
   const nextButton = (
@@ -30,7 +30,7 @@ const StepFooter = ({ step, onBack, onNext, onSubmit }: StepFooterProps) => {
   );
 
   return (
-    <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+    <View style={[styles.footer, { paddingBottom: bottomInset }]}>
       {step === 1 ? (
         nextButton
       ) : (

@@ -1,6 +1,11 @@
 import React from 'react';
 import { Switch, Text, TouchableOpacity, View } from 'react-native';
-import { Icon, Input } from '@components';
+import {
+  Icon,
+  Input,
+  ErrorAnchor,
+  ScrollSection,
+} from '@components';
 import { useAuth } from '@context/AuthContext';
 import colors from '@utils/colors';
 import { formatPhone, phoneDigits } from '@utils/phone';
@@ -31,7 +36,7 @@ const ContactStep = ({ form, error }: StepProps) => {
 
   return (
     <>
-      <View style={styles.card}>
+      <ScrollSection style={styles.card}>
         <View style={styles.cardHeader}>
           <View style={styles.cardIcon}>
             <Icon name="phone-outline" size={22} color={colors.primaryStrong} />
@@ -79,7 +84,7 @@ const ContactStep = ({ form, error }: StepProps) => {
             }}
           />
         </View>
-        {!!error('phone') && <Text style={styles.errorText}>{error('phone')}</Text>}
+        {!!error('phone') && <ErrorAnchor><Text style={styles.errorText}>{error('phone')}</Text></ErrorAnchor>}
 
         <View style={styles.whatsappRow}>
           <View style={styles.whatsappIcon}>
@@ -98,7 +103,7 @@ const ContactStep = ({ form, error }: StepProps) => {
             thumbColor={colors.white}
           />
         </View>
-      </View>
+      </ScrollSection>
       <TipsCard title="Numaranız Nasıl Kullanılır?" tips={CONTACT_TIPS} />
     </>
   );

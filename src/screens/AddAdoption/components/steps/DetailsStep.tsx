@@ -1,6 +1,9 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Input } from '@components';
+import {
+  Input,
+  ScrollSection,
+} from '@components';
 import TipsCard from '../TipsCard';
 import type { StepProps } from '../../types';
 import styles from '../../AddAdoption.style';
@@ -46,7 +49,7 @@ const FieldLabel = ({ label, length, max }: LabelProps) => (
 /** 3. adım: başlık ve açıklama. */
 const DetailsStep = ({ form, error }: StepProps) => (
   <>
-    <View style={styles.card}>
+    <ScrollSection style={styles.card}>
       <FieldLabel label="İlan Başlığı" length={form.values.title.length} max={TITLE_MAX} />
       <Input
         placeholder="Örn: 2 Yaşında Uysal Tekir Kızımıza Yuva Arıyoruz"
@@ -57,9 +60,9 @@ const DetailsStep = ({ form, error }: StepProps) => (
         error={error('title')}
         customStyles={inputStyles}
       />
-    </View>
+    </ScrollSection>
 
-    <View style={styles.card}>
+    <ScrollSection style={styles.card}>
       <FieldLabel
         label="İlan Açıklaması"
         length={form.values.description.length}
@@ -78,7 +81,7 @@ const DetailsStep = ({ form, error }: StepProps) => (
           input: { ...styles.fieldInput, minHeight: 150, textAlignVertical: 'top' },
         }}
       />
-    </View>
+    </ScrollSection>
     <TipsCard title="Açıklamada Neler Olsun?" tips={DESCRIPTION_TIPS} />
   </>
 );

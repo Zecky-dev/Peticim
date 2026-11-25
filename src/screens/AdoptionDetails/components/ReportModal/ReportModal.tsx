@@ -22,6 +22,7 @@ const ReportModal = ({ state }: ReportModalProps) => (
     avoidKeyboard
     useNativeDriver
     useNativeDriverForBackdrop
+    statusBarTranslucent
     hideModalContentWhileAnimating
     backdropTransitionOutTiming={0}
     animationOutTiming={220}

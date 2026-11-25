@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '@hooks/useBottomInset';
 import { Button, Icon } from '@components';
 import colors from '@utils/colors';
 import styles from '../../AdoptionDetails.style';
@@ -21,9 +21,9 @@ const ActionBar = ({
   onCall,
   onWhatsapp,
 }: ActionBarProps) => {
-  const insets = useSafeAreaInsets();
+  const bottomInset = useBottomInset(16);
   return (
-    <View style={[styles.bottomBar, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+    <View style={[styles.bottomBar, { paddingBottom: bottomInset }]}>
       {isOwner ? (
         <Button
           label="İlanı Kaldır"

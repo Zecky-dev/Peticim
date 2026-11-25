@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, BackHandler, ScrollView } from 'react-native';
+import { Animated, BackHandler } from 'react-native';
+import type { KeyboardAwareScrollViewHandle } from '@components/KeyboardAwareScrollView';
 import { stepFields, TOTAL_STEPS } from '../constants';
 import type { AdoptionForm } from '../types';
 import { isLostListing } from '../utils';
@@ -11,8 +12,10 @@ import { isLostListing } from '../utils';
 export const useStepper = (form: AdoptionForm) => {
   const [step, setStep] = useState(1);
   const slide = useRef(new Animated.Value(0)).current;
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<KeyboardAwareScrollViewHandle>(null);
   const transitioning = useRef(false);
+  // Yeni adım ekrana basıldıktan sonra başlatılacak giriş animasyonunun yönü (yoksa null).
+  const pendingEnter = useRef<number | null>(null);
 
   const goTo = useCallback(
     (target: number) => {
@@ -24,27 +27,43 @@ export const useStepper = (form: AdoptionForm) => {
         duration: 140,
         useNativeDriver: true,
       }).start(() => {
+        // İçerik (opaklık 0) görünmezken yeni adım yerleştirilir; giriş animasyonu, yeni adım gerçekten
+        // ekrana basıldıktan sonra (aşağıdaki efekt) başlar. Aksi halde Android'de eski adım kısa süre
+        // yeniden belirip kaybolur (titreme).
+        pendingEnter.current = direction;
         setStep(target);
-        scrollRef.current?.scrollTo({ y: 0, animated: false });
-        slide.setValue(direction);
-        Animated.spring(slide, {
-          toValue: 0,
-          friction: 9,
-          tension: 90,
-          useNativeDriver: true,
-        }).start(() => {
-          transitioning.current = false;
-        });
       });
     },
     [step, slide],
   );
+
+  useEffect(() => {
+    const direction = pendingEnter.current;
+    if (direction === null) return;
+    pendingEnter.current = null;
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    slide.setValue(direction);
+    // Bir kare bekle: yeni içeriğin yerleşimi bitmeden görünür olmasın.
+    const frame = requestAnimationFrame(() => {
+      Animated.spring(slide, {
+        toValue: 0,
+        friction: 9,
+        tension: 90,
+        useNativeDriver: true,
+      }).start(() => {
+        transitioning.current = false;
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [step, slide]);
 
   const next = async () => {
     const errors = await form.validateForm();
     const fields = stepFields(step, isLostListing(form.values));
     if (fields.some(field => errors[field])) {
       fields.forEach(field => form.setFieldTouched(field, true));
+      // Hatalar ekrana basılınca ilk hataya kaydır (görünür değilse).
+      scrollRef.current?.scrollToFirstError();
       return;
     }
     goTo(Math.min(TOTAL_STEPS, step + 1));

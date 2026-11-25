@@ -13,10 +13,9 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useBottomInset } from '@hooks/useBottomInset';
+import { useKeyboardHeight } from '@hooks/useKeyboardHeight';
 import Icon from '@components/Icon';
 import colors from '@utils/colors';
 import ModalToast from '@components/ModalToast';
@@ -47,12 +46,18 @@ export type AppModalProps = {
   onHidden?: () => void;
 };
 
+/** Açılış animasyonu başladıktan sonra gövdenin bağlanmasını bekleten süre (ms). */
+const CONTENT_DELAY_MS = 60;
+
 type SheetProps = Omit<AppModalProps, 'visible'> & {
   progress: Animated.Value;
+  /** Ağır gövdenin (uzun liste, görsel, markdown) bağlanıp bağlanmayacağı; açılış animasyonu başladıktan sonra true olur. */
+  contentReady: boolean;
 };
 
 const Sheet = ({
   progress,
+  contentReady,
   onClose,
   title,
   subtitle,
@@ -65,7 +70,9 @@ const Sheet = ({
   dismissOnBackdrop = true,
   scrollResetKey,
 }: SheetProps) => {
-  const insets = useSafeAreaInsets();
+  const keyboardHeight = useKeyboardHeight();
+  const footerInset = useBottomInset(16, true);
+  const plainInset = useBottomInset(12, true);
   const scrollRef = useRef<ScrollView>(null);
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
@@ -76,7 +83,8 @@ const Sheet = ({
   });
 
   return (
-    <View style={styles.root}>
+    // Klavye açılınca sayfa klavyenin üstüne çıkar (içindeki arama/giriş alanı örtülmesin).
+    <View style={[styles.root, { paddingBottom: keyboardHeight }]}>
       {/* Perde yerinde sabit kalır, yalnızca solar; sayfa ayrı kayar. */}
       <Animated.View style={[styles.backdrop, { opacity: progress }]}>
         <Pressable
@@ -131,7 +139,7 @@ const Sheet = ({
             contentContainerStyle={styles.bodyContent}
             showsVerticalScrollIndicator={false}
           >
-            {children}
+            {contentReady ? children : null}
           </ScrollView>
         ) : (
           <View
@@ -142,7 +150,7 @@ const Sheet = ({
               height === 'auto' && { paddingBottom: 8 },
             ]}
           >
-            {children}
+            {contentReady ? children : null}
           </View>
         )}
 
@@ -150,13 +158,13 @@ const Sheet = ({
           <View
             style={[
               styles.footer,
-              { paddingBottom: Math.max(insets.bottom, 16) },
+              { paddingBottom: footerInset },
             ]}
           >
             {footer}
           </View>
         )}
-        {!footer && <View style={{ height: Math.max(insets.bottom, 12) }} />}
+        {!footer && <View style={{ height: plainInset }} />}
       </Animated.View>
     </View>
   );
@@ -173,21 +181,38 @@ const Sheet = ({
 const AppModal = ({ visible, onHidden, ...rest }: AppModalProps) => {
   // Kapanış animasyonu bitene kadar Modal ekranda tutulur.
   const [mounted, setMounted] = useState(visible);
+  // Gövde, sayfa kaymaya başladıktan hemen sonra bağlanır: ağır içerik (uzun liste, görseller, uzun metin) ilk karelerde
+  // açılışı geciktirmesin. `height="auto"` sayfalarda gövde hemen bağlanır (yükseklik içeriğe bağlı, zıplamasın).
+  const [contentReady, setContentReady] = useState(false);
+  const contentTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const progress = useRef(new Animated.Value(0)).current;
   const visibleRef = useRef(visible);
+  const mountedRef = useRef(mounted);
+  mountedRef.current = mounted;
   const onHiddenRef = useRef(onHidden);
   visibleRef.current = visible;
   onHiddenRef.current = onHidden;
 
+  // Açılış animasyonu, Modal penceresi gerçekten ekrana geldikten sonra (onShow) başlar; aksi halde
+  // Android'de ilk kareler kaçar ve sayfa yumuşak kaymak yerine ani belirir.
+  const openAnimation = () => {
+    if (!visibleRef.current) return;
+    Animated.timing(progress, {
+      toValue: 1,
+      duration: 260,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+    if (contentTimer.current) clearTimeout(contentTimer.current);
+    contentTimer.current = setTimeout(() => setContentReady(true), CONTENT_DELAY_MS);
+  };
+
   useEffect(() => {
     if (visible) {
-      setMounted(true);
-      Animated.timing(progress, {
-        toValue: 1,
-        duration: 300,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }).start();
+      progress.stopAnimation();
+      // Kapanış sürerken yeniden açılırsa Modal zaten ekrandadır ve onShow gelmez; doğrudan başlat.
+      if (mountedRef.current) openAnimation();
+      else setMounted(true);
     } else {
       Animated.timing(progress, {
         toValue: 0,
@@ -199,6 +224,7 @@ const AppModal = ({ visible, onHidden, ...rest }: AppModalProps) => {
         // modal yine de kaldırılır; aksi halde görünmez bir katman dokunmaları yutar.
         if (finished || !visibleRef.current) {
           setMounted(false);
+          setContentReady(false);
           // iOS'ta yerel kapanış sonradan biter; geri çağrı Modal'ın onDismiss'inde çalışır.
           if (Platform.OS !== 'ios') onHiddenRef.current?.();
         }
@@ -207,18 +233,31 @@ const AppModal = ({ visible, onHidden, ...rest }: AppModalProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
+  useEffect(
+    () => () => {
+      if (contentTimer.current) clearTimeout(contentTimer.current);
+    },
+    [],
+  );
+
   return (
     <Modal
       visible={mounted}
       transparent
       animationType="none"
       statusBarTranslucent
+      navigationBarTranslucent
+      onShow={openAnimation}
       onRequestClose={rest.onClose}
       // iOS: modal yerel olarak tamamen kapandıktan sonra (kamera/galeri bunun üstünde açılabilir).
       onDismiss={() => onHiddenRef.current?.()}
     >
       <SafeAreaProvider>
-        <Sheet progress={progress} {...rest} />
+        <Sheet
+          progress={progress}
+          contentReady={contentReady || rest.height === 'auto'}
+          {...rest}
+        />
         <ModalToast />
       </SafeAreaProvider>
     </Modal>

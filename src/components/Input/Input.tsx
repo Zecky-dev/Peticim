@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useState, useEffect } from 'react';
 import { Alert, Icon } from '@components';
+import ScrollSection from '@components/KeyboardAwareScrollView/ScrollSection';
 import colors from '@utils/colors';
 import styles from './Input.style';
 
@@ -65,7 +66,7 @@ const Input = ({
   };
 
   return (
-    <View style={[styles.outerContainer, customStyles?.outerContainer]}>
+    <ScrollSection style={[styles.outerContainer, customStyles?.outerContainer]}>
       {label && (
         <Text
           style={[
@@ -134,7 +135,7 @@ const Input = ({
       </View>
 
       {error && <Alert withIcon={false} message={error} />}
-    </View>
+    </ScrollSection>
   );
 };
 

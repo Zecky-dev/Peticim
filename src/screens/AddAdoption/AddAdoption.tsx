@@ -1,8 +1,13 @@
 import React, { useCallback } from 'react';
-import { Animated, ScrollView, View } from 'react-native';
+import { Animated, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
-import { OptionSheet, ScreenHeader } from '@components';
+import {
+  KeyboardAvoidingScreen,
+  KeyboardAwareScrollView,
+  OptionSheet,
+  ScreenHeader,
+} from '@components';
 import type { TabParamList } from 'types/navigation';
 import ListingPreview from './components/ListingPreview';
 import StepFooter from './components/StepFooter';
@@ -114,8 +119,8 @@ const AddAdoption = () => {
           },
         ]}
       />
-      <View style={{ flex: 1 }}>
-        <ScrollView
+      <KeyboardAvoidingScreen>
+        <KeyboardAwareScrollView
           ref={stepper.scrollRef}
           style={{ flex: 1 }}
           scrollEnabled={photos.scrollEnabled}
@@ -146,7 +151,7 @@ const AddAdoption = () => {
           >
             {renderStep()}
           </Animated.View>
-        </ScrollView>
+        </KeyboardAwareScrollView>
 
         <StepFooter
           step={stepper.step}
@@ -154,7 +159,7 @@ const AddAdoption = () => {
           onNext={stepper.next}
           onSubmit={form.handleSubmit}
         />
-      </View>
+      </KeyboardAvoidingScreen>
     </View>
   );
 };

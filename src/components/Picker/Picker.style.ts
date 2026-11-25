@@ -82,6 +82,7 @@ export default StyleSheet.create({
     color: colors.primaryStrong,
   },
   emptyText: {
+    fontFamily: 'Comfortaa-Medium',
     textAlign: 'center',
     color: colors.iconMuted,
     marginVertical: 16,

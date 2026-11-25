@@ -39,6 +39,7 @@ export default StyleSheet.create({
 
   // variant="pill"
   pillLabel: {
+    fontFamily: 'Comfortaa-Medium',
     fontSize: 15,
     color: colors.textPrimary,
     marginBottom: 5,

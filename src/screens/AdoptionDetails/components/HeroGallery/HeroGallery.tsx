@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTopInset } from '@hooks/useTopInset';
 import Swiper from 'react-native-swiper';
 import { CircleButton, GradientShade, Icon } from '@components';
 import colors from '@utils/colors';
@@ -24,7 +24,7 @@ const HeroGallery = ({
   onReport,
   onToggleFavorite,
 }: HeroGalleryProps) => {
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset();
   const [imageIndex, setImageIndex] = useState(0);
   const [viewerVisible, setViewerVisible] = useState(false);
   const isMale = listing.gender === 'male';
@@ -59,7 +59,7 @@ const HeroGallery = ({
       <GradientShade position="top" height={130} maxOpacity={0.5} />
       <GradientShade height={230} />
 
-      <View style={[styles.topButtons, { top: insets.top + 8 }]} pointerEvents="box-none">
+      <View style={[styles.topButtons, { top: topInset + 8 }]} pointerEvents="box-none">
         <CircleButton
           backgroundColor={colors.black_50}
           iconColor={colors.white}

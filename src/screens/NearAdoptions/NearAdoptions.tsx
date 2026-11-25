@@ -1,3 +1,4 @@
+import { useTopInset } from '@hooks/useTopInset';
 import React, { useState } from 'react';
 import {
   FlatList,
@@ -24,6 +25,7 @@ const NearAdoptions = () => {
   const { coordinates, nearbyListings, locate } = useNearbyListings();
   const { isLoading } = useLoading();
   const insets = useSafeAreaInsets();
+  const topInset = useTopInset();
   const navigation = useNavigation<AppNavigation>();
 
   const openDetails = (data: ListingItem) =>
@@ -33,7 +35,7 @@ const NearAdoptions = () => {
 
   if (!coordinates) {
     return (
-      <View style={[styles.loadingContainer, { paddingTop: insets.top }]}>
+      <View style={[styles.loadingContainer, { paddingTop: topInset }]}>
         <View style={styles.permissionCircle}>
           <Icon
             name="map-marker-off-outline"
@@ -113,7 +115,7 @@ const NearAdoptions = () => {
       </MapView>
 
       {mode === 'map' && (
-        <View style={[styles.countPill, { top: insets.top + 64 }]}>
+        <View style={[styles.countPill, { top: topInset + 64 }]}>
           <Icon name="paw" size={14} color={colors.primaryStrong} />
           <Text style={styles.countText}>{countText}</Text>
         </View>
@@ -136,7 +138,7 @@ const NearAdoptions = () => {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={[
               styles.listContent,
-              { paddingTop: insets.top + 72 },
+              { paddingTop: topInset + 72 },
             ]}
             ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
             ListHeaderComponent={
@@ -154,7 +156,7 @@ const NearAdoptions = () => {
         </View>
       )}
 
-      <View style={[styles.modeToggle, { top: insets.top + 12 }]}>
+      <View style={[styles.modeToggle, { top: topInset + 12 }]}>
         {(['map', 'list'] as const).map(m => (
           <TouchableOpacity
             key={m}

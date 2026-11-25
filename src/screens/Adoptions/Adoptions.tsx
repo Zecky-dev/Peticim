@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
+import { useTopInset } from '@hooks/useTopInset';
 import {
   RouteProp,
   useFocusEffect,
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQueryClient } from '@tanstack/react-query';
 import LottieView from 'lottie-react-native';
 import { Button, EmptyList, Icon, ListingItem, ListingSkeleton } from '@components';
@@ -32,7 +32,7 @@ type AdoptionsRoute = RouteProp<
 const Adoptions = () => {
   const route = useRoute<AdoptionsRoute>();
   const navigation = useNavigation<AppNavigation>();
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset(4);
   const queryClient = useQueryClient();
   const tabScroll = useHideTabBarOnScroll();
 
@@ -98,7 +98,7 @@ const Adoptions = () => {
       <View
         style={[
           styles.header,
-          { paddingTop: insets.top + 4 },
+          { paddingTop: topInset },
           scrolled && styles.headerScrolled,
         ]}
       >

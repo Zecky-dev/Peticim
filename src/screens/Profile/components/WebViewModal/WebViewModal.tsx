@@ -8,11 +8,9 @@ import {
   View,
 } from 'react-native';
 import { WebView } from 'react-native-webview';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Icon from '@components/Icon';
+import { useTopInset } from '@hooks/useTopInset';
 import colors from '@utils/colors';
 import ModalToast from '@components/ModalToast';
 
@@ -24,13 +22,13 @@ type WebViewModalProps = {
 };
 
 const Content = ({ url, title, onClose }: Omit<WebViewModalProps, 'visible'>) => {
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset(8);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+      <View style={[styles.header, { paddingTop: topInset }]}>
         <TouchableOpacity hitSlop={12} onPress={onClose} style={styles.close}>
           <Icon name="close" size={24} color={colors.textPrimary} />
         </TouchableOpacity>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTopInset } from '@hooks/useTopInset';
 import LottieView from 'lottie-react-native';
 import { EmptyList, ListingItem } from '@components';
 import { useAuth } from '@context/AuthContext';
@@ -11,7 +11,7 @@ import styles from './Favorites.style';
 /** Kullanıcının favori ilanları. */
 const Favorites = () => {
   const { userDetails } = useAuth();
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset();
   const [refreshing, setRefreshing] = useState(false);
   const tabScroll = useHideTabBarOnScroll();
   // Favoriler 10'arlı dilimlerle okunur; kimlik listesi değişince (favori ekle/çıkar) yeniden yüklenir.
@@ -20,7 +20,7 @@ const Favorites = () => {
   );
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: topInset }]}>
       <FlatList
         {...tabScroll}
         data={listings}

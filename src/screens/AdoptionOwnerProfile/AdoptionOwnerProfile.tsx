@@ -1,9 +1,9 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { View, Image, Text, FlatList, TouchableOpacity } from 'react-native';
+import { useTopInset } from '@hooks/useTopInset';
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 import type { AppStackParamList } from 'types/navigation';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LottieView from 'lottie-react-native';
 import { getListingsByUserId } from '@services/listingService';
 import {
@@ -24,7 +24,7 @@ const AdoptionOwnerProfile = () => {
     useRoute<RouteProp<AppStackParamList, 'AdoptionOwnerProfile'>>();
   const navigation = useNavigation();
   const { ownerData } = route.params;
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset();
   const { data, isLoading: loading } = useQuery({
     queryKey: ['ownerListings', ownerData?.id],
     queryFn: () => getListingsByUserId(ownerData!.id),
@@ -36,7 +36,7 @@ const AdoptionOwnerProfile = () => {
 
   const header = (
     <View>
-      <View style={[styles.hero, { paddingTop: insets.top + 56 }]}>
+      <View style={[styles.hero, { paddingTop: topInset + 56 }]}>
         <View style={styles.avatarRing}>
           <Image
             source={
@@ -100,7 +100,7 @@ const AdoptionOwnerProfile = () => {
       />
       <TouchableOpacity
         activeOpacity={0.8}
-        style={[styles.backButton, { top: insets.top + 8 }]}
+        style={[styles.backButton, { top: topInset + 8 }]}
         onPress={() => navigation.goBack()}
       >
         <Icon name="chevron-left" size={26} color={colors.primaryStrong} />

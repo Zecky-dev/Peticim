@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useTopInset } from '@hooks/useTopInset';
 import { useNavigation } from '@react-navigation/native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import moment from 'moment';
 import 'moment/locale/tr';
 import { ConfirmSheet, Icon, OptionSheet } from '@components';
@@ -22,7 +22,7 @@ const DONATE_URL = 'https://buymeacoffee.com/zeckydev';
 
 const Profile = () => {
   const { userDetails, logout } = useAuth();
-  const insets = useSafeAreaInsets();
+  const topInset = useTopInset();
   const navigation = useNavigation<AppNavigation>();
   const photo = useProfilePhoto();
   const [donateVisible, setDonateVisible] = useState(false);
@@ -35,7 +35,7 @@ const Profile = () => {
 
   return (
     <View style={styles.container}>
-      <View style={{ height: insets.top, backgroundColor: colors.screenBackground }} />
+      <View style={{ height: topInset, backgroundColor: colors.screenBackground }} />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.content}

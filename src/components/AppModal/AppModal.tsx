@@ -4,6 +4,7 @@ import {
   Dimensions,
   Easing,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -42,6 +43,8 @@ export type AppModalProps = {
   dismissOnBackdrop?: boolean;
   /** Değiştiğinde gövde kaydırması başa döner (ör. aynı modalda içerik değişince). */
   scrollResetKey?: string;
+  /** Kapanış animasyonu bitip modal ekrandan kalktıktan sonra çağrılır (ör. ardından kamera/galeri açmak için). */
+  onHidden?: () => void;
 };
 
 type SheetProps = Omit<AppModalProps, 'visible'> & {
@@ -167,10 +170,14 @@ const Sheet = ({
  *   ...içerik...
  * </AppModal>
  */
-const AppModal = ({ visible, ...rest }: AppModalProps) => {
+const AppModal = ({ visible, onHidden, ...rest }: AppModalProps) => {
   // Kapanış animasyonu bitene kadar Modal ekranda tutulur.
   const [mounted, setMounted] = useState(visible);
   const progress = useRef(new Animated.Value(0)).current;
+  const visibleRef = useRef(visible);
+  const onHiddenRef = useRef(onHidden);
+  visibleRef.current = visible;
+  onHiddenRef.current = onHidden;
 
   useEffect(() => {
     if (visible) {
@@ -188,7 +195,13 @@ const AppModal = ({ visible, ...rest }: AppModalProps) => {
         easing: Easing.in(Easing.cubic),
         useNativeDriver: true,
       }).start(({ finished }) => {
-        if (finished) setMounted(false);
+        // Animasyon kesilirse (ör. uygulama arka plana gittiğinde) ama hâlâ kapalı olması gerekiyorsa
+        // modal yine de kaldırılır; aksi halde görünmez bir katman dokunmaları yutar.
+        if (finished || !visibleRef.current) {
+          setMounted(false);
+          // iOS'ta yerel kapanış sonradan biter; geri çağrı Modal'ın onDismiss'inde çalışır.
+          if (Platform.OS !== 'ios') onHiddenRef.current?.();
+        }
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -201,6 +214,8 @@ const AppModal = ({ visible, ...rest }: AppModalProps) => {
       animationType="none"
       statusBarTranslucent
       onRequestClose={rest.onClose}
+      // iOS: modal yerel olarak tamamen kapandıktan sonra (kamera/galeri bunun üstünde açılabilir).
+      onDismiss={() => onHiddenRef.current?.()}
     >
       <SafeAreaProvider>
         <Sheet progress={progress} {...rest} />

@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Platform, Text, TouchableOpacity, View } from 'react-native';
 import Modal from 'react-native-modal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from '@components/Icon';
@@ -54,16 +54,20 @@ const ConfirmSheet = ({
     onClose();
   };
 
-  const handleModalHide = () => {
+  const runPendingConfirm = () => {
     if (!confirmPending.current) return;
     confirmPending.current = false;
     onConfirm();
   };
 
+  // onModalHide iOS'ta yerel kapanıştan önce tetiklenir; orada onDismiss beklenir.
+  const isIos = Platform.OS === 'ios';
+
   return (
     <Modal
       isVisible={visible}
-      onModalHide={handleModalHide}
+      onModalHide={isIos ? undefined : runPendingConfirm}
+      onDismiss={isIos ? runPendingConfirm : undefined}
       style={styles.modal}
       onBackdropPress={onClose}
       onBackButtonPress={onClose}

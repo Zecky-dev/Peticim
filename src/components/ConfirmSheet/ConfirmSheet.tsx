@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Modal from 'react-native-modal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import styles from './ConfirmSheet.style';
 type ConfirmSheetProps = {
   visible: boolean;
   onClose: () => void;
+  /** Sayfa tamamen kapandıktan sonra çağrılır; böylece işlem sırasında loading/başka modal güvenle açılır. */
   onConfirm: () => void;
   title: string;
   message: string;
@@ -44,9 +45,25 @@ const ConfirmSheet = ({
 }: ConfirmSheetProps) => {
   const insets = useSafeAreaInsets();
   const { solid, soft } = TONES[tone];
+  const confirmPending = useRef(false);
+
+  // İki modal aynı anda geçiş yaparsa sonraki (ör. loading) açılmaz: onay, sayfa tam kapanınca çalıştırılır.
+  const handleConfirm = () => {
+    if (confirmPending.current) return;
+    confirmPending.current = true;
+    onClose();
+  };
+
+  const handleModalHide = () => {
+    if (!confirmPending.current) return;
+    confirmPending.current = false;
+    onConfirm();
+  };
+
   return (
     <Modal
       isVisible={visible}
+      onModalHide={handleModalHide}
       style={styles.modal}
       onBackdropPress={onClose}
       onBackButtonPress={onClose}
@@ -71,7 +88,7 @@ const ConfirmSheet = ({
           icon={
             confirmIcon ? <Icon name={confirmIcon} size={20} color={colors.white} /> : undefined
           }
-          onPress={onConfirm}
+          onPress={handleConfirm}
         />
         <Button
           label={cancelLabel}

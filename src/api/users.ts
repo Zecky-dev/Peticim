@@ -34,6 +34,11 @@ export const setFcmTokenRemote = async (token: string) => {
   await axiosClient.put('/users/me/fcm-token', { token });
 };
 
+/** Bu cihazın bildirim token'ını hesaptan ayırır (yalnızca sunucuda kayıtlı token eşleşirse siler). */
+export const clearFcmTokenRemote = async (token: string) => {
+  await axiosClient.delete('/users/me/fcm-token', { data: { token } });
+};
+
 export const addFavoriteRemote = async (listingId: string) => {
   await axiosClient.post(`/users/me/favorites/${listingId}`);
 };

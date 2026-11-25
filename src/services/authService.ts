@@ -9,7 +9,11 @@ import {
 } from '@react-native-firebase/auth';
 import { auth } from './firebase';
 import { showToast } from '@config/toastConfig';
-import { ensureProfileRemote, setFcmTokenRemote } from '@api/users';
+import {
+  clearFcmTokenRemote,
+  ensureProfileRemote,
+  setFcmTokenRemote,
+} from '@api/users';
 import { getFcmTokenService } from './notificationService';
 import {
   GoogleSignin,
@@ -18,7 +22,12 @@ import {
   statusCodes,
 } from '@react-native-google-signin/google-signin';
 import { appleAuth } from '@invertase/react-native-apple-authentication';
-import { getFirebaseCode, getHttpStatus, reportError } from '@utils/errors';
+import {
+  getFirebaseCode,
+  getHttpStatus,
+  reportError,
+  reportSilently,
+} from '@utils/errors';
 
 /** Şu an oturum açmış Firebase kullanıcısı (yoksa null). */
 export const getCurrentUser = () => auth.currentUser;
@@ -111,6 +120,27 @@ export const updateFCMToken = async (
     // Profil henüz yoksa (404) ya da çevrimdışıysa sessizce geçilir; sonraki girişte yenilenir.
     if (getHttpStatus(error) === 404) return;
     reportError(error, 'updateFCMToken');
+  }
+};
+
+/** Çıkışı bu süreden fazla bekletmemek için token temizliği zaman aşımına uğratılır. */
+const RELEASE_TOKEN_TIMEOUT_MS = 4000;
+
+/**
+ * Çıkıştan ÖNCE çağrılır (yetki çıkıştan sonra kalmaz): bu cihazın bildirim token'ını hesaptan ayırır.
+ * Yapılmazsa çıkış yapan kullanıcının bildirimleri cihazı sonradan kullananlara gider.
+ * Hata ya da zaman aşımı çıkışı engellemez; sunucu da sonraki girişte aynı token'ı eski hesaplardan siler.
+ */
+export const releaseFcmToken = async () => {
+  try {
+    const token = await getFcmTokenService();
+    if (!token) return;
+    await Promise.race([
+      clearFcmTokenRemote(token),
+      new Promise<void>(resolve => setTimeout(resolve, RELEASE_TOKEN_TIMEOUT_MS)),
+    ]);
+  } catch (error) {
+    reportSilently(error, 'AUTH');
   }
 };
 

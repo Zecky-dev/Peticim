@@ -17,6 +17,7 @@ import { auth, db } from '@services/firebase';
 import {
   appleSignIn,
   googleSignIn,
+  releaseFcmToken,
   resetPassword,
   signInUser,
   signUpUser,
@@ -107,6 +108,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const logout = useCallback(
     () =>
       withLoading(async () => {
+        await releaseFcmToken();
         await GoogleSignin.signOut().catch(() => {});
         await signOut(auth);
         setUser(null);

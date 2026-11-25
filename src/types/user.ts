@@ -24,6 +24,8 @@ export interface User {
   /** Favori ilan kimlikleri. */
   favorites: string[];
   isBanned: boolean;
+  /** Yönetici yasak sebebi (yasaklıysa). */
+  banReason?: string | null;
   role: 'user' | 'admin';
   privacyPolicyAccepted: boolean;
   createdAt: FirebaseFirestoreTypes.Timestamp;

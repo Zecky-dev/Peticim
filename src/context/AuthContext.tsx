@@ -4,6 +4,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -11,6 +12,7 @@ import {
   onAuthStateChanged,
   signOut,
 } from '@react-native-firebase/auth';
+import { Alert } from 'react-native';
 import { doc, getDoc } from '@react-native-firebase/firestore';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { auth, db } from '@services/firebase';
@@ -22,6 +24,7 @@ import {
   signInUser,
   signUpUser,
 } from '@services/authService';
+import { subscribeToUser } from '@services/userService';
 import { reportError } from '@utils/errors';
 import type { User } from 'types/user';
 import { useLoading } from './LoadingContext';
@@ -55,19 +58,74 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [initializing, setInitializing] = useState(true);
   const { showLoading, hideLoading } = useLoading();
 
-  // E-postası doğrulanmamış hesaplar oturum açmış sayılmaz.
+  /** Yasaklı hesabın oturumunu kapatır ve nedenini gösterir (ana ekrana hiç geçilmez). */
+  const signOutBanned = useCallback(async (reason?: string | null) => {
+    await GoogleSignin.signOut().catch(() => {});
+    await signOut(auth).catch(() => {});
+    setUser(null);
+    setUserDetails(null);
+    Alert.alert(
+      'Hesabınız askıya alındı',
+      reason
+        ? `Neden: ${reason}`
+        : 'Hesabınız yönetici tarafından askıya alınmıştır.',
+    );
+  }, []);
+
+  // Oturum açan her hesap, uygulamaya alınmadan ÖNCE yasak durumuna bakılır. Aynı kullanıcı için tek okuma yapılır:
+  // hem oturum dinleyicisi hem giriş işlemi bu sonucu bekler (yasaklı kullanıcı ana ekranı bir an bile görmez).
+  const accountCheck = useRef<{
+    uid: string;
+    result: Promise<{ banned: boolean; details?: User }>;
+  } | null>(null);
+  const checkAccount = useCallback(
+    (uid: string) => {
+      if (accountCheck.current?.uid === uid) return accountCheck.current.result;
+      const read = getDoc(doc(db, 'Users', uid)).then(async snap => {
+        const details = snap.exists()
+          ? ({ ...(snap.data() as User), id: snap.id } as User)
+          : undefined;
+        if (details?.isBanned) {
+          await signOutBanned(details.banReason);
+          return { banned: true };
+        }
+        return { banned: false, details };
+      });
+      // Ağ yoksa girişi sonsuza dek bekletme: doğrulanamazsa içeri alınır, canlı dinleyici sonradan yakalar.
+      const timeout = new Promise<{ banned: boolean }>(resolve =>
+        setTimeout(() => resolve({ banned: false }), 8000),
+      );
+      const result = Promise.race([read, timeout]).catch(error => {
+        reportError(error, 'checkAccount');
+        return { banned: false };
+      }) as Promise<{ banned: boolean; details?: User }>;
+      accountCheck.current = { uid, result };
+      return result;
+    },
+    [signOutBanned],
+  );
+
+  // E-postası doğrulanmamış hesaplar oturum açmış sayılmaz; yasaklı hesaplar da.
   useEffect(
     () =>
       onAuthStateChanged(auth, firebaseUser => {
-        if (firebaseUser?.emailVerified) {
-          setUser(firebaseUser);
-        } else {
+        if (!firebaseUser?.emailVerified) {
+          accountCheck.current = null;
           setUser(null);
           setUserDetails(null);
+          setInitializing(false);
+          return;
         }
-        setInitializing(false);
+        checkAccount(firebaseUser.uid)
+          .then(({ banned, details }) => {
+            // Bu arada çıkış yapıldıysa ya da başka hesaba geçildiyse eski sonucu uygulama.
+            if (banned || auth.currentUser?.uid !== firebaseUser.uid) return;
+            setUser(firebaseUser);
+            if (details) setUserDetails(details);
+          })
+          .finally(() => setInitializing(false));
       }),
-    [],
+    [checkAccount],
   );
 
   // Kullanıcı dokümanını (rol, profil, favoriler) okur; uid değişince otomatik çağrılır.
@@ -91,6 +149,17 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     refreshUserDetails();
   }, [refreshUserDetails]);
+
+  // Uygulama açıkken yasaklanan kullanıcı da anında çıkış yapar.
+  useEffect(() => {
+    if (!user?.uid) return;
+    let handled = false;
+    return subscribeToUser(user.uid, details => {
+      if (handled || !details?.isBanned) return;
+      handled = true;
+      signOutBanned(details.banReason);
+    });
+  }, [user?.uid, signOutBanned]);
 
   /** İşlem süresince yükleniyor göstergesini açar; hata olsa da kapatır. */
   const withLoading = useCallback(
@@ -121,8 +190,11 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     (email: string, password: string) =>
       withLoading(async () => {
         await signInUser(email.toLowerCase(), password);
+        // Yükleniyor göstergesi, hesabın yasak kontrolü bitene kadar açık kalır.
+        const signedIn = auth.currentUser;
+        if (signedIn?.emailVerified) await checkAccount(signedIn.uid);
       }),
-    [withLoading],
+    [withLoading, checkAccount],
   );
 
   const register = useCallback(
@@ -146,14 +218,17 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       try {
         await signIn(showLoading);
         const signedIn = auth.currentUser;
-        if (signedIn) await refreshUserDetails(signedIn.uid);
+        if (signedIn) {
+          const { banned } = await checkAccount(signedIn.uid);
+          if (!banned) await refreshUserDetails(signedIn.uid);
+        }
       } catch (error) {
         reportError(error, 'socialLogin');
       } finally {
         hideLoading();
       }
     },
-    [showLoading, hideLoading, refreshUserDetails],
+    [showLoading, hideLoading, refreshUserDetails, checkAccount],
   );
 
   const googleLogin = useCallback(

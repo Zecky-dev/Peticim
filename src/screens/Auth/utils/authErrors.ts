@@ -14,7 +14,7 @@ const generateFirebaseErrorMessage = (errorCode: string) => {
     case 'auth/weak-password':
       return 'Şifre en az 6 karakter olmalıdır.';
     case 'auth/user-disabled':
-      return 'Kullanıcı hesabı devre dışı bırakılmıştır.';
+      return 'Hesabınız askıya alınmıştır.';
     case 'auth/wrong-password':
       return 'E-posta veya şifre hatalı.';
     case 'auth/user-not-found':

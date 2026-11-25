@@ -18,6 +18,8 @@
 		CA6BD6F6D0291D1F6EB0D36A /* Pods_Peticim.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F8C1A3F7E0EF1856124C4D45 /* Pods_Peticim.framework */; };
 		D3A00A7956274FE3BCADD35E /* Comfortaa-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7C933CB0EB0B4A64AFCC5160 /* Comfortaa-Medium.ttf */; };
 		FAFBCC1DA5CE4BD38A32DF1D /* Comfortaa-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BF58EA10B8D146BCA9C3C009 /* Comfortaa-Light.ttf */; };
+		D3B077D977774A7C98D9C0CD /* BootSplash.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = C900B4FB70634DF68D175DFD /* BootSplash.storyboard */; };
+		71B2D23D2FAB470D9C5BB140 /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7DD99A60E8EC41538D817DE4 /* Colors.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -46,6 +48,8 @@
 		F1FD0630CA9D10288498D61B /* Pods-Peticim.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Peticim.debug.xcconfig"; path = "Target Support Files/Pods-Peticim/Pods-Peticim.debug.xcconfig"; sourceTree = "<group>"; };
 		F8C1A3F7E0EF1856124C4D45 /* Pods_Peticim.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Peticim.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		FE9856B29CED439C8ABCD5F6 /* Comfortaa-Regular.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Comfortaa-Regular.ttf"; path = "../src/assets/fonts/Comfortaa-Regular.ttf"; sourceTree = "<group>"; };
+		C900B4FB70634DF68D175DFD /* BootSplash.storyboard */ = {isa = PBXFileReference; name = "BootSplash.storyboard"; path = "Peticim/BootSplash.storyboard"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		7DD99A60E8EC41538D817DE4 /* Colors.xcassets */ = {isa = PBXFileReference; name = "Colors.xcassets"; path = "Peticim/Colors.xcassets"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = folder.assetcatalog; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -70,6 +74,8 @@
 				A1APPLE0000000000000001 /* Peticim.entitlements */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
+				C900B4FB70634DF68D175DFD /* BootSplash.storyboard */,
+				7DD99A60E8EC41538D817DE4 /* Colors.xcassets */,
 			);
 			name = Peticim;
 			sourceTree = "<group>";
@@ -214,6 +220,8 @@
 				D3A00A7956274FE3BCADD35E /* Comfortaa-Medium.ttf in Resources */,
 				83FF5D0F1899420784B9435A /* Comfortaa-Regular.ttf in Resources */,
 				4BAE16FA0A784DB6BC2AEE62 /* Comfortaa-SemiBold.ttf in Resources */,
+				D3B077D977774A7C98D9C0CD /* BootSplash.storyboard in Resources */,
+				71B2D23D2FAB470D9C5BB140 /* Colors.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

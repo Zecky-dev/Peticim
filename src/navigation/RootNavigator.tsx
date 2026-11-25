@@ -1,10 +1,9 @@
-import React, { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { OnBoarding } from '@screens';
 import { useAuth } from '@context/AuthContext';
 import { handlePendingNotificationActions } from '@services/notificationService';
-import colors from '@utils/colors';
+import AnimatedSplash from '../app/AnimatedSplash';
 import AppStack from './AppStack';
 import AuthStack from './AuthStack';
 import UpdateModal from './components/UpdateModal';
@@ -16,51 +15,52 @@ const Stack = createNativeStackNavigator();
 const RootNavigator = () => {
   const { user, initializing } = useAuth();
   const gate = useStartupGate();
+  const [splashDone, setSplashDone] = useState(false);
 
   // Bildirimden gelinip oturum açılmamışsa bekleyen yönlendirme, giriş yapılınca uygulanır.
   useEffect(() => {
     if (user) handlePendingNotificationActions();
   }, [user]);
 
-  if (gate.showUpdate && gate.latestVersion) {
-    return (
-      <UpdateModal
-        isRequired={gate.isUpdateRequired}
-        currentVersion={gate.currentVersion}
-        latestVersion={gate.latestVersion}
-        onDismiss={gate.dismissOptionalUpdate}
-      />
-    );
-  }
+  const showUpdate = gate.showUpdate && !!gate.latestVersion;
+  const loading = initializing || gate.onboardingCompleted === null;
 
-  if (initializing || gate.onboardingCompleted === null) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
-  }
+  const renderContent = () => {
+    if (showUpdate) {
+      return (
+        <UpdateModal
+          isRequired={gate.isUpdateRequired}
+          currentVersion={gate.currentVersion}
+          latestVersion={gate.latestVersion as string}
+          onDismiss={gate.dismissOptionalUpdate}
+        />
+      );
+    }
+    // Yüklenirken içerik yok; açılış animasyonu (AnimatedSplash) ekranı kaplar.
+    if (loading) return null;
+    if (!gate.onboardingCompleted) {
+      return (
+        <Stack.Navigator screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="OnBoarding">
+            {() => <OnBoarding onComplete={gate.completeOnboarding} />}
+          </Stack.Screen>
+        </Stack.Navigator>
+      );
+    }
+    return user ? <AppStack /> : <AuthStack />;
+  };
 
-  if (!gate.onboardingCompleted) {
-    return (
-      <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="OnBoarding">
-          {() => <OnBoarding onComplete={gate.completeOnboarding} />}
-        </Stack.Screen>
-      </Stack.Navigator>
-    );
-  }
-
-  return user ? <AppStack /> : <AuthStack />;
+  return (
+    <>
+      {renderContent()}
+      {!splashDone && (
+        <AnimatedSplash
+          ready={showUpdate || !loading}
+          onFinish={() => setSplashDone(true)}
+        />
+      )}
+    </>
+  );
 };
-
-const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.white,
-  },
-});
 
 export default RootNavigator;

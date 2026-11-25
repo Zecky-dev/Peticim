@@ -32,6 +32,10 @@ type ImageViewerProps = {
 
 const { width, height } = Dimensions.get('window');
 
+/** Üst çubuğun (sayaç + kapat) fotoğrafın üstünde kalan sabit alanı: buton yüksekliği + üst/alt boşluk. */
+const TOP_BAR_BUTTON = 40;
+const TOP_BAR_PADDING = 8;
+
 // Yatay kaydırma bileşeni (FlatList/ScrollView) dikey sürüklemeyi yuttuğu için sayfa geçişi
 // ve aşağı çekerek kapatma tek bir sürükleme yöneticisiyle, kaydırma bileşeni olmadan yapılır.
 const Viewer = ({
@@ -45,6 +49,10 @@ const Viewer = ({
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const count = images.length;
+  // Fotoğraflar üst çubuğun altındaki alanda gösterilir; çubuk fotoğrafın üzerine binmez,
+  // böylece sayaç ve kapat butonu fotoğrafın rengine bağlı olmadan hep siyah zeminde görünür.
+  const topBarHeight = insets.top + TOP_BAR_PADDING * 2 + TOP_BAR_BUTTON;
+  const photoHeight = height - topBarHeight - insets.bottom;
 
   // x, tüm şeridin konumudur (-index * width). Sayfalar sabit konumlarda durur; kaydırınca yalnızca
   // x değişir, sayfa değişimi sırasında hiçbir değer sıfırlanmaz (geri-ileri oynama olmaz).
@@ -183,10 +191,16 @@ const Viewer = ({
           style={[StyleSheet.absoluteFill, { transform: [{ translateX: x }] }]}
         >
           {pages.map(i => (
-            <View key={i} style={[styles.page, { left: i * width }]}>
+            <View
+              key={i}
+              style={[
+                styles.page,
+                { left: i * width, top: topBarHeight, height: photoHeight },
+              ]}
+            >
               <Image
                 source={{ uri: images[i].url }}
-                style={styles.image}
+                style={[styles.image, { height: photoHeight }]}
                 resizeMode="contain"
               />
             </View>
@@ -194,7 +208,7 @@ const Viewer = ({
         </Animated.View>
       </Animated.View>
       <View
-        style={[styles.topBar, { top: insets.top + 8 }]}
+        style={[styles.topBar, { top: insets.top + TOP_BAR_PADDING }]}
         pointerEvents="box-none"
       >
         <View style={styles.counter}>
@@ -232,13 +246,11 @@ const styles = StyleSheet.create({
   content: { flex: 1 },
   page: {
     position: 'absolute',
-    top: 0,
     width,
-    height,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  image: { width, height },
+  image: { width },
   topBar: {
     position: 'absolute',
     left: 16,
@@ -248,7 +260,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   counter: {
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    backgroundColor: 'rgba(255,255,255,0.22)',
     borderRadius: 14,
     paddingHorizontal: 12,
     paddingVertical: 6,
@@ -260,10 +272,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   close: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    width: TOP_BAR_BUTTON,
+    height: TOP_BAR_BUTTON,
+    borderRadius: TOP_BAR_BUTTON / 2,
+    backgroundColor: 'rgba(255,255,255,0.22)',
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,6 +1,6 @@
 # Peticim Gizlilik Politikası
 
-**Son güncelleme:** 18 Kasım 2026
+**Son güncelleme:** 1 Aralık 2026
 
 Bu metin, Peticim - Hayvan Sahiplendirme uygulamasında ("Uygulama") kişisel verilerinizin nasıl işlendiğini açıklar ve 6698 sayılı KVKK m.10 kapsamındaki aydınlatma yükümlülüğünü yerine getirir.
 
@@ -52,7 +52,7 @@ Hizmet sağlayıcılarımızın bir kısmı verileri Türkiye dışında işleye
 
 Verileri otomatik silen bir süre mekanizması yoktur; hesap, ilan ve fotoğraflarınız hesabınız veya ilanınız var olduğu sürece saklanır. İlanı Uygulama içinden silerseniz ilan ve fotoğrafları silinir. Hata kayıtları, hizmet sağlayıcının saklama süresi kadar tutulur. Yasal saklama yükümlülüğü olan veriler ilgili süre boyunca saklanır.
 
-**Hesap silme:** Uygulamada şu an hesabı kendiniz silme seçeneği yoktur. Kayıtlı e-posta adresinizden bearzapps@gmail.com'a yazarak hesabınızın ve verilerinizin (hesap, ilanlar, fotoğraflar, favoriler, bildirim jetonu) silinmesini talep edebilirsiniz; talebiniz **30 gün** içinde sonuçlandırılır. Platform güvenliği için başkalarının ilanlarına yaptığınız raporlar anonimleştirilerek, kısıtlanmış hesaplar için ise kısıtlamanın aşılmasını önleyecek asgari bilgi saklanabilir.
+**Hesap silme:** Hesabınızı Uygulama içinden **Profil → Hesabımı Sil** yolunu izleyerek kendiniz kalıcı olarak silebilirsiniz (güvenlik için kimliğiniz yeniden doğrulanır; Apple ile açılmış hesaplarda Apple bağlantısı da iptal edilir). Silme işlemiyle hesabınız ve kimlik doğrulama kaydınız, profiliniz ve profil fotoğrafınız, yayınladığınız tüm ilanlar ve fotoğrafları, bu ilanlara ait görüntülenme kayıtları ve raporlar, başkalarının ilanlarına yaptığınız raporlar (ekleri dahil), favorileriniz ve bildirim jetonunuz kalıcı olarak silinir; işlem geri alınamaz. Uygulamaya erişemiyorsanız kayıtlı e-posta adresinizden bearzapps@gmail.com'a yazarak silme talep edebilirsiniz; talebiniz **30 gün** içinde sonuçlandırılır. Ayrıntılar için: [Hesap ve veri silme](https://peticim-app-web.vercel.app/hesap-silme). Yönetici tarafından kısıtlanmış hesaplar uygulama içinden silinemez; kısıtlamanın aşılmasını önleyecek asgari bilgi saklanabilir. Hata kayıtları hizmet sağlayıcının saklama süresi kadar tutulabilir.
 
 ## 8. İzinler
 

@@ -11,5 +11,5 @@ const out =
   `export const termsMarkdown = ${JSON.stringify(read('kullanim-kosullari.md'))};\n\n` +
   `export const privacyMarkdown = ${JSON.stringify(read('gizlilik-politikasi.md'))};\n`;
 
-fs.writeFileSync(path.join(root, 'src/constants/legalDocuments.ts'), out);
-console.log('src/constants/legalDocuments.ts güncellendi.');
+fs.writeFileSync(path.join(root, 'src/screens/Auth/components/LegalModal/legalDocuments.ts'), out);
+console.log('src/screens/Auth/components/LegalModal/legalDocuments.ts güncellendi.');

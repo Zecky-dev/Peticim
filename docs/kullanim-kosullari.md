@@ -1,6 +1,6 @@
 # Peticim Kullanım Koşulları
 
-**Son güncelleme:** 18 Kasım 2026
+**Son güncelleme:** 1 Aralık 2026
 
 Peticim - Hayvan Sahiplendirme uygulamasını ("Uygulama") kullanarak bu koşulları kabul etmiş olursunuz. Kabul etmiyorsanız Uygulama'yı kullanmayınız.
 
@@ -33,7 +33,7 @@ Sahiplendirmelerde taraf olmadığımız için şunları öneririz: hayvanı kam
 
 ## 6. Kişisel Veriler
 
-Kişisel verileriniz [Gizlilik Politikası](gizlilik-politikasi.md)'nda açıklandığı şekilde işlenir. Uygulamada şu an hesabı kendiniz silme seçeneği yoktur; hesap ve veri silme talebinizi bearzapps@gmail.com adresine iletebilirsiniz (30 gün içinde sonuçlandırılır). İlanlarınızı dilediğiniz zaman Uygulama içinden silebilirsiniz.
+Kişisel verileriniz [Gizlilik Politikası](gizlilik-politikasi.md)'nda açıklandığı şekilde işlenir. Hesabınızı Uygulama içinden Profil → Hesabımı Sil yolunu izleyerek dilediğiniz zaman kalıcı olarak silebilirsiniz; ayrıntılar Gizlilik Politikası'ndadır (uygulamaya erişemiyorsanız bearzapps@gmail.com adresine yazabilirsiniz, 30 gün içinde sonuçlandırılır). İlanlarınızı dilediğiniz zaman Uygulama içinden silebilirsiniz.
 
 ## 7. İçerik Lisansı ve Fikri Mülkiyet
 

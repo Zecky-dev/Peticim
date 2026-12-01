@@ -4,9 +4,17 @@ import InAppReview from 'react-native-in-app-review';
 import { showToast } from '@config/toastConfig';
 
 // Uygulama içi değerlendirme isteği. Sistem (Apple/Google) kendi kotasıyla sınırlar; biz de
-// kullanıcıyı bunaltmamak için ek bir bekleme süresi uygularız.
+// kullanıcıyı bunaltmamak için ek bir bekleme süresi ve üst sınır uygularız.
+//
+// Not: Apple ve Google, kullanıcının gerçekten değerlendirme yapıp yapmadığını uygulamaya BİLDİRMEZ. Bu yüzden
+// "değerlendirdi" bilgisi şuradan çıkarılır: kullanıcı ayarlardan kendisi "Uygulamayı Değerlendir"e bastıysa kesin
+// değerlendirmiş sayılır (bir daha sorulmaz); otomatik istekler ise en çok MAX_AUTO_REQUESTS kez gösterilir.
+// Bu bilgi cihazda tutulur; uygulama silinip yeniden kurulursa sıfırlanır.
 
 const LAST_KEY = 'review_last_requested_at';
+const DONE_KEY = 'review_done';
+const COUNT_KEY = 'review_requested_count';
+const MAX_AUTO_REQUESTS = 2;
 const FAV_KEY = 'review_favorite_count';
 const COOLDOWN_MS = 120 * 24 * 60 * 60 * 1000; // 120 gün
 const FAVORITES_BEFORE_ASK = 5;
@@ -26,6 +34,11 @@ export const maybeRequestReview = async (trigger: ReviewTrigger) => {
   try {
     if (!InAppReview.isAvailable()) return;
 
+    // Kullanıcı daha önce değerlendirdiyse (ayarlardan kendisi başlattıysa) ya da yeterince sorduysak sorma.
+    if ((await AsyncStorage.getItem(DONE_KEY)) === '1') return;
+    const asked = Number(await AsyncStorage.getItem(COUNT_KEY)) || 0;
+    if (asked >= MAX_AUTO_REQUESTS) return;
+
     const last = Number(await AsyncStorage.getItem(LAST_KEY)) || 0;
     if (Date.now() - last < COOLDOWN_MS) return;
 
@@ -36,11 +49,15 @@ export const maybeRequestReview = async (trigger: ReviewTrigger) => {
     }
 
     await AsyncStorage.setItem(LAST_KEY, String(Date.now()));
+    await AsyncStorage.setItem(COUNT_KEY, String(asked + 1));
     await InAppReview.RequestInAppReview();
   } catch {
     // Değerlendirme penceresi açılamadı; sorun değil.
   }
 };
+
+/** Kullanıcı değerlendirmeyi kendisi başlattı: otomatik istekler bir daha gösterilmez. */
+const markReviewDone = () => AsyncStorage.setItem(DONE_KEY, '1').catch(() => {});
 
 // App Store'daki uygulama kimliği (App Store Connect > Uygulama Bilgileri > Apple Kimliği).
 // Boş bırakılırsa iOS'ta sistem penceresi açılamadığında yalnızca bilgi mesajı gösterilir.
@@ -56,7 +73,10 @@ export const requestReviewFromSettings = async () => {
   try {
     if (InAppReview.isAvailable()) {
       const launched = await InAppReview.RequestInAppReview();
-      if (launched) return;
+      if (launched) {
+        await markReviewDone();
+        return;
+      }
     }
   } catch {
     // Aşağıdaki yedek yola düş.
@@ -72,6 +92,7 @@ export const requestReviewFromSettings = async () => {
   if (storeUrl) {
     try {
       await Linking.openURL(storeUrl);
+      await markReviewDone();
       return;
     } catch {
       // Mağaza açılamadı; aşağıdaki mesaj gösterilir.

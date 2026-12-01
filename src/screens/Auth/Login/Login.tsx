@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useRef } from 'react';
 import {
+  Keyboard,
   View,
   Text,
   TouchableOpacity,
@@ -49,6 +50,8 @@ const Login = () => {
   );
 
   const handleLogin = async (email: string, password: string) => {
+    // Giriş sonrası açılan ekranda klavye/odak kalmasın.
+    Keyboard.dismiss();
     try {
       await login(email, password);
       refreshUserDetails();

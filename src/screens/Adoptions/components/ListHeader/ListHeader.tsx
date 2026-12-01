@@ -65,6 +65,7 @@ const ListHeader = ({
             placeholderTextColor="#6B7280"
             style={styles.searchInput}
             returnKeyType="search"
+            autoFocus={false}
           />
           {!!searchText && (
             <TouchableOpacity hitSlop={10} onPress={() => onSearchChange('')}>

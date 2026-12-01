@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, Keyboard, View } from 'react-native';
 import { useTopInset } from '@hooks/useTopInset';
 import {
   RouteProp,
@@ -43,6 +43,11 @@ const Adoptions = () => {
   // Liste kayınca başlığın altına ince bir gölge gelir (parlayan geçiş yerine sade bir ayrım).
   const [scrolled, setScrolled] = useState(false);
   const listRef = useRef<FlatList>(null);
+
+  // Girişten sonra önceki ekrandan kalan odak arama alanına geçip klavyeyi açmasın.
+  useEffect(() => {
+    Keyboard.dismiss();
+  }, []);
   const scrollOffset = useRef(0);
 
   // Süzgeç değişince liste kendiliğinden yeniden yüklenir (TanStack Query anahtarı değişir).

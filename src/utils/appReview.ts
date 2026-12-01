@@ -11,10 +11,15 @@ const FAV_KEY = 'review_favorite_count';
 const COOLDOWN_MS = 120 * 24 * 60 * 60 * 1000; // 120 gün
 const FAVORITES_BEFORE_ASK = 5;
 
-export type ReviewTrigger = 'listing_created' | 'favorite_added';
+export type ReviewTrigger =
+  | 'listing_created'
+  | 'favorite_added'
+  | 'listing_approved'
+  | 'listing_resolved';
 
 /**
- * Anlamlı bir başarıdan sonra (ilan oluşturma; 5. favoriye ekleme) uygun olduğunda
+ * Anlamlı bir başarıdan sonra (ilan oluşturma; 5. favoriye ekleme; ilan onay bildirimine dokunma;
+ * ilanı sahiplendirildi/bulundu işaretleme) uygun olduğunda
  * değerlendirme penceresini açar. Hata, kullanıcı akışını asla bozmaz.
  */
 export const maybeRequestReview = async (trigger: ReviewTrigger) => {

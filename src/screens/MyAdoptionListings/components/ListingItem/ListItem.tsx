@@ -12,6 +12,7 @@ import { showToast } from '@config/toastConfig';
 import { useAuth } from '@context/AuthContext';
 import { ConfirmSheet, FittedImage, Icon } from '@components';
 import { ListingItem } from 'types/listing';
+import { maybeRequestReview } from '@utils/appReview';
 import colors from '@utils/colors';
 import styles from './ListItem.style';
 
@@ -61,6 +62,8 @@ const ListItem = ({ item, onDeleted }: ListingItemProps) => {
             ? 'İlan artık herkese açık listelerde görünmeyecek.'
             : 'İlan tekrar herkese açık listelerde görünüyor.',
         });
+        // Başarılı sahiplendirme/bulunma: değerlendirme iste (yükleniyor göstergesi kapandıktan sonra).
+        if (resolved) setTimeout(() => maybeRequestReview('listing_resolved'), 1800);
       }
     } finally {
       hideLoading();

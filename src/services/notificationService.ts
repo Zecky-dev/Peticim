@@ -1,4 +1,5 @@
 import { cm } from '@services/firebase';
+import { maybeRequestReview } from '@utils/appReview';
 import { reportError } from '@utils/errors';
 import { Platform } from 'react-native';
 import {
@@ -76,6 +77,8 @@ const handleNotificationAction = async (notificationData: PushData) => {
             },
           }),
         );
+        // "İlanınız onaylandı" bildiriminden gelen kullanıcı memnun bir andadır: değerlendirme iste.
+        setTimeout(() => maybeRequestReview('listing_approved'), 2000);
         break;
       case NotificationActionType.LISTING_REJECTED:
         // Ret nedeni ve ilan durumu kullanıcının kendi ilanlarında görünür.

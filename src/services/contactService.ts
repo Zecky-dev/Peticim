@@ -34,9 +34,12 @@ export const openWhatsapp = (phone: string | undefined, message: string) => {
   );
 };
 
-/** E-posta uygulamasını verilen adrese açar. */
-export const sendEmail = (address: string) => {
-  Linking.openURL(`mailto:${address}`).catch(() =>
+/** E-posta uygulamasını verilen adrese açar (isteğe bağlı konu ile). */
+export const sendEmail = (address: string, subject?: string) => {
+  const url = subject
+    ? `mailto:${address}?subject=${encodeURIComponent(subject)}`
+    : `mailto:${address}`;
+  Linking.openURL(url).catch(() =>
     showToast({
       type: 'error',
       text1: 'Hata',

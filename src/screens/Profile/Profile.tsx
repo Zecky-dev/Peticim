@@ -20,7 +20,7 @@ import WebViewModal from './components/WebViewModal';
 import { useProfilePhoto } from './hooks/useProfilePhoto';
 import styles from './Profile.style';
 
-const CONTACT_MAIL = 'peticimapp@gmail.com';
+const CONTACT_MAIL = 'bearzapps@gmail.com';
 const DONATE_URL = 'https://buymeacoffee.com/zeckydev';
 
 const Profile = () => {
@@ -123,7 +123,9 @@ const Profile = () => {
             iconBg={colors.infoSoft}
             title="Bize Ulaş"
             subtitle="Görüş ve önerilerinizi iletin"
-            onPress={() => sendEmail(CONTACT_MAIL)}
+            onPress={() =>
+              sendEmail(CONTACT_MAIL, `Peticim geri bildirim (v${getAppVersion()})`)
+            }
           />
           <MenuItem
             icon="information-outline"

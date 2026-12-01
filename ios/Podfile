@@ -51,6 +51,15 @@ target 'Peticim' do
       :mac_catalyst_enabled => false,
     )
 
+    # Xcode 27 SDK'sı 15.0'ın altındaki dağıtım hedeflerini reddeder; eski pod'lar 9.0-13.0 bildiriyor.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |build_config|
+        if build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 15.1
+          build_config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.1'
+        end
+      end
+    end
+
     # react-native-exit-app still imports the pre-0.81 codegen header path.
     exit_app_root = File.expand_path('../node_modules/react-native-exit-app/ios/RNExitApp', __dir__)
     {

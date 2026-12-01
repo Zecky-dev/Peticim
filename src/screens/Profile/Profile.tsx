@@ -9,6 +9,7 @@ import { useAuth } from '@context/AuthContext';
 import { getSignInProvider } from '@services/authService';
 import { requestReviewFromSettings } from '@utils/appReview';
 import { getAppVersion } from '@utils/appVersion';
+import { getFirebaseProjectId, IS_TEST_ENVIRONMENT } from '@utils/environment';
 import colors from '@utils/colors';
 import type { AppNavigation } from 'types/navigation';
 import DeleteAccountSheet from './components/DeleteAccountSheet';
@@ -95,6 +96,15 @@ const Profile = () => {
           <View style={styles.joinPill}>
             <Icon name="paw" size={14} color={colors.primaryStrong} />
             <Text style={styles.joinText}>Kayıt: {joined}</Text>
+          </View>
+        )}
+        {/* Yalnızca test sürümünde görünür; prod'da hiçbir şey gösterilmez. */}
+        {IS_TEST_ENVIRONMENT && (
+          <View style={styles.envPill}>
+            <Icon name="flask-outline" size={14} color="#B45309" />
+            <Text style={styles.envText}>
+              Test ortamı{getFirebaseProjectId() ? ` · ${getFirebaseProjectId()}` : ''}
+            </Text>
           </View>
         )}
 

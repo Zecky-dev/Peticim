@@ -118,6 +118,7 @@ const FilterModal = ({ state }: FilterModalProps) => {
           label="Şehir"
           value={location.selectedCity?.value ?? null}
           onSelect={state.selectCity}
+          onDeselect={state.clearCity}
         />
         <Picker
           variant="pill"
@@ -128,6 +129,7 @@ const FilterModal = ({ state }: FilterModalProps) => {
           items={location.districts}
           value={location.selectedDistrict?.value ?? null}
           onSelect={state.selectDistrict}
+          onDeselect={state.clearDistrict}
         />
       </View>
     </AppModal>

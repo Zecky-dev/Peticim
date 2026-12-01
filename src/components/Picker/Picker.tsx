@@ -32,6 +32,8 @@ type PickerProps = {
   /** Etkin değilken dokunulamaz ve soluk görünür. */
   disabled?: boolean;
   onSelect: (item: PickerItem) => void;
+  /** Verilirse seçili öğeye tekrar dokunmak seçimi kaldırır (onSelect yerine bu çağrılır). */
+  onDeselect?: () => void;
   additionalStyles?: {
     pickerContainer?: ViewStyle;
     pickerButton?: ViewStyle;
@@ -51,6 +53,7 @@ const Picker = ({
   error,
   disabled = false,
   onSelect,
+  onDeselect,
   additionalStyles,
 }: PickerProps) => {
   const isPill = variant === 'pill';
@@ -147,7 +150,8 @@ const Picker = ({
                 activeOpacity={0.7}
                 style={[styles.pickerModalItem, selected && styles.pickerModalItemSelected]}
                 onPress={() => {
-                  onSelect(item);
+                  if (selected && onDeselect) onDeselect();
+                  else onSelect(item);
                   setPickerModalVisible(false);
                   setSearchText('');
                 }}

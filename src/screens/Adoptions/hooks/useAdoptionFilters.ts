@@ -72,6 +72,19 @@ export const useAdoptionFilters = () => {
     );
   };
 
+  /** Seçili şehre tekrar dokunulunca: şehir ve ona bağlı ilçe seçimi kalkar. */
+  const clearCity = () => {
+    resetLocation();
+    setDraftFilters(prev =>
+      prev.filter(f => f.field !== CITY_FIELD && f.field !== DISTRICT_FIELD),
+    );
+  };
+
+  const clearDistrict = () => {
+    location.selectDistrict(null);
+    setDraftFilters(prev => prev.filter(f => f.field !== DISTRICT_FIELD));
+  };
+
   const selectDistrict = (district: PickerItem) => {
     location.selectDistrict(district);
     setDraftFilters(prev =>
@@ -100,5 +113,7 @@ export const useAdoptionFilters = () => {
     toggleDraftAnimal,
     selectCity,
     selectDistrict,
+    clearCity,
+    clearDistrict,
   };
 };

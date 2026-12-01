@@ -1,34 +1,40 @@
 import type { OnBoardingSlide } from './types';
 
+// Adım numaraları (`id`) izin akışını belirler: 2 = konum, 3 = bildirim, son adım = bitiş.
+// Metinler hem sahiplendirme hem kayıp ilanlarını kapsar.
 export const ONBOARDING_SLIDES: OnBoardingSlide[] = [
   {
     id: 1,
+    hero: 'welcome',
     title: "Peticim'e Hoş Geldin",
-    subTitle: 'Can dostunu sahiplenmenin en kolay ve güvenilir yolu.',
+    subTitle:
+      'Sahiplendirme ve kayıp ilanlarını tek yerde paylaş; yeni bir yuva bul ya da kayıp dostuna kavuş.',
     buttonText: 'Devam',
-    icon: { type: 'ion', color: '#FFFFFF', name: 'paw', size: 100 },
   },
   {
     id: 2,
+    hero: 'location',
     title: 'Yakındaki İlanları Keşfet',
-    subTitle: 'Konum izni ver, sana en yakın ilanları hemen gör.',
+    subTitle:
+      'Konum izni ver, sana en yakın sahiplendirme ve kayıp ilanlarını hemen gör.',
     buttonText: 'Konum İzni Ver',
-    icon: { type: 'ion', color: '#FFFFFF', name: 'location', size: 100 },
+    secondaryText: 'Şimdi değil',
   },
   {
     id: 3,
+    hero: 'notifications',
     title: 'Anında Haberdar Ol',
     subTitle:
-      'Bildirimlere izin ver, yeni ilanlardan ve gelişmelerden hemen haberin olsun.',
+      'Bildirimlere izin ver; yeni ilanlardan, kayıp ilanlarından ve ilanındaki gelişmelerden hemen haberin olsun.',
     buttonText: 'Bildirim İzni Ver',
-    icon: { type: 'ion', color: '#FFFFFF', name: 'notifications', size: 100 },
+    secondaryText: 'Şimdi değil',
   },
   {
     id: 4,
+    hero: 'ready',
     title: 'Hazırsın!',
     subTitle:
-      'Şimdi hesabını oluştur, ilanlara göz at veya kendi ilanını paylaş.',
+      'Hesabını oluştur; ilanlara göz at, sahiplendirme ya da kayıp ilanı paylaş.',
     buttonText: 'Başlayalım',
-    icon: { type: 'ion', color: '#FFFFFF', name: 'thumbs-up-sharp', size: 100 },
   },
 ];

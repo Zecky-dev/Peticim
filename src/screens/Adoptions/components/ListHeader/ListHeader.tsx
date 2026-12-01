@@ -8,11 +8,11 @@ import {
   View,
 } from 'react-native';
 import { AnimalTile, Icon } from '@components';
-import { ANIMAL_IMAGES } from '@constants/animalImages';
+import { ANIMAL_IMAGES, getAnimalImage } from '@constants/animalImages';
+import { useAnimalCategories } from '@hooks/useAnimalCategories';
 import colors from '@utils/colors';
 import type { ListingType } from 'types/listing';
 import InformationBox from '../InformationBox';
-import { FILTER_ANIMALS } from '../../constants';
 import styles from '../../Adoptions.style';
 
 const CHIP_WIDTH = 88;
@@ -40,6 +40,7 @@ const ListHeader = ({
   listingType,
 }: ListHeaderProps) => {
   const chipsRef = useRef<ScrollView>(null);
+  const { filterCategories } = useAnimalCategories();
 
   // Seçilen kutucuğu (yarım görünse bile) ekranın ortasına kaydırır.
   const scrollToChip = (index: number) => {
@@ -96,13 +97,13 @@ const ListHeader = ({
             selected={!selectedAnimal}
             onPress={() => select(null, 0)}
           />
-          {FILTER_ANIMALS.map((animal, index) => (
+          {filterCategories.map((animal, index) => (
             <AnimalTile
-              key={animal.value}
-              label={animal.value}
-              image={ANIMAL_IMAGES[animal.value]}
-              selected={selectedAnimal === animal.value}
-              onPress={() => select(animal.value, index + 1)}
+              key={animal.id}
+              label={animal.name}
+              image={getAnimalImage(animal)}
+              selected={selectedAnimal === animal.name}
+              onPress={() => select(animal.name, index + 1)}
             />
           ))}
         </ScrollView>

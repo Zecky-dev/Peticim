@@ -1,10 +1,10 @@
 import React from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { AnimalTile, AppModal, Button, Icon, Picker } from '@components';
-import { ANIMAL_IMAGES } from '@constants/animalImages';
+import { getAnimalImage } from '@constants/animalImages';
+import { useAnimalCategories } from '@hooks/useAnimalCategories';
 import colors from '@utils/colors';
 import type { ListingType } from 'types/listing';
-import { FILTER_ANIMALS } from '../../constants';
 import { getAnimalTypes } from '../../utils';
 import type { useAdoptionFilters } from '../../hooks/useAdoptionFilters';
 import styles from '../../Adoptions.style';
@@ -28,6 +28,7 @@ const SectionTitle = ({ icon, title }: { icon: string; title: string }) => (
 /** İlan türü, hayvan türü ve il/ilçe süzgeçlerinin düzenlendiği alt sayfa. */
 const FilterModal = ({ state }: FilterModalProps) => {
   const { location } = state;
+  const { filterCategories } = useAnimalCategories();
   const selectedTypes = getAnimalTypes(state.draftFilters);
 
   return (
@@ -95,14 +96,14 @@ const FilterModal = ({ state }: FilterModalProps) => {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.filterButtonsContainer}
         >
-          {FILTER_ANIMALS.map(animal => (
+          {filterCategories.map(animal => (
             <AnimalTile
-              key={animal.value}
-              label={animal.value}
-              image={ANIMAL_IMAGES[animal.value]}
+              key={animal.id}
+              label={animal.name}
+              image={getAnimalImage(animal)}
               subtitle={animal.plural}
-              selected={selectedTypes.includes(animal.value)}
-              onPress={() => state.toggleDraftAnimal(animal.value)}
+              selected={selectedTypes.includes(animal.name)}
+              onPress={() => state.toggleDraftAnimal(animal.name)}
             />
           ))}
         </ScrollView>

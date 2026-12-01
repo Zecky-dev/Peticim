@@ -7,23 +7,24 @@ import {
   ErrorAnchor,
   ScrollSection,
 } from '@components';
-import { ANIMAL_IMAGES } from '@constants/animalImages';
+import { getAnimalImage } from '@constants/animalImages';
+import { useAnimalCategories } from '@hooks/useAnimalCategories';
 import colors from '@utils/colors';
 import type { PickerItem } from 'types/common';
-import animalData from '../../animalData.json';
 import type { StepProps } from '../../types';
 import styles from '../../AddAdoption.style';
 
 /** 4. adım: hayvan türü ve cinsi. */
 const AnimalStep = ({ form, error }: StepProps) => {
   const { animalType, animalBreed } = form.values;
+  const { categories } = useAnimalCategories();
 
   const breeds = useMemo<PickerItem[]>(
     () =>
-      (animalData.find(animal => animal.type === animalType)?.breeds ?? []).map(
+      (categories.find(animal => animal.name === animalType)?.breeds ?? []).map(
         breed => ({ value: breed, label: breed }),
       ),
-    [animalType],
+    [categories, animalType],
   );
 
   const selectType = (type: string) => {
@@ -56,13 +57,13 @@ const AnimalStep = ({ form, error }: StepProps) => {
           </View>
         </View>
         <View style={styles.typeGrid}>
-          {animalData.map(animal => (
+          {categories.map(animal => (
             <AnimalTile
-              key={animal.type}
-              label={animal.type}
-              image={ANIMAL_IMAGES[animal.type]}
-              selected={animalType === animal.type}
-              onPress={() => selectType(animal.type)}
+              key={animal.id}
+              label={animal.name}
+              image={getAnimalImage(animal)}
+              selected={animalType === animal.name}
+              onPress={() => selectType(animal.name)}
               width="23%"
               height={92}
             />

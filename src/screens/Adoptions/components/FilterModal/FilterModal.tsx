@@ -69,7 +69,10 @@ const FilterModal = ({ state }: FilterModalProps) => {
                 key={option.key}
                 activeOpacity={0.8}
                 style={[styles.typeOption, active && styles.typeOptionActive]}
-                onPress={() => state.setDraftType(option.key)}
+                // Seçili seçeneğe tekrar dokunmak filtreyi kaldırır.
+                onPress={() =>
+                  state.setDraftType(active ? null : option.key)
+                }
               >
                 <Icon
                   name={option.icon}

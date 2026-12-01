@@ -26,7 +26,7 @@ type ListHeaderProps = {
   isFiltered: boolean;
   selectedAnimal: string | null;
   onSelectAnimal: (type: string | null) => void;
-  listingType: ListingType;
+  listingType: ListingType | null;
 };
 
 /** Liste başı: arama + filtre düğmesi, hızlı tür seçimi, bilgi kutusu ve bölüm başlığı. */

@@ -11,7 +11,8 @@ import {
   toggleAnimalType,
 } from '../utils';
 
-const DEFAULT_TYPE: ListingType = 'adoption';
+/** Başlangıçta ilan türü seçili değildir (null): tüm türler listelenir. */
+const DEFAULT_TYPE: ListingType | null = null;
 
 /**
  * Filtre durumu: uygulanmış süzgeçler ile filtre sayfasında düzenlenen taslak ayrı tutulur;
@@ -19,9 +20,9 @@ const DEFAULT_TYPE: ListingType = 'adoption';
  */
 export const useAdoptionFilters = () => {
   const [filters, setFilters] = useState<Filter[]>([]);
-  const [listingType, setListingType] = useState<ListingType>(DEFAULT_TYPE);
+  const [listingType, setListingType] = useState<ListingType | null>(DEFAULT_TYPE);
   const [draftFilters, setDraftFilters] = useState<Filter[]>([]);
-  const [draftType, setDraftType] = useState<ListingType>(DEFAULT_TYPE);
+  const [draftType, setDraftType] = useState<ListingType | null>(DEFAULT_TYPE);
   const [modalVisible, setModalVisible] = useState(false);
   const location = useCityDistrict();
   const { loadCities, reset: resetLocation } = location;

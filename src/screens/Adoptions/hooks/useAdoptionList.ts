@@ -11,7 +11,7 @@ import { matchesSearch } from '../utils';
  */
 export const useAdoptionList = (
   filters: Filter[],
-  listingType: ListingType,
+  listingType: ListingType | null,
   searchText: string,
 ) => {
   const query = useListings({ filters });
@@ -19,9 +19,11 @@ export const useAdoptionList = (
 
   const typed = useMemo(
     () =>
-      query.listings.filter(
-        listing => (listing.listingType ?? 'adoption') === listingType,
-      ),
+      listingType === null
+        ? query.listings
+        : query.listings.filter(
+            listing => (listing.listingType ?? 'adoption') === listingType,
+          ),
     [query.listings, listingType],
   );
 

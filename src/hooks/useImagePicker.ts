@@ -49,9 +49,12 @@ export const useImagePicker = () => {
               ? 'Kamera izni verilmedi. Ayarlardan Peticim için kamera iznini açın.'
               : result.errorCode === 'camera_unavailable'
               ? 'Bu cihazda kamera kullanılamıyor.'
+              : __DEV__
+              ? `[dev] ${result.errorCode}: ${result.errorMessage ?? 'ayrıntı yok'}`
               : 'Lütfen tekrar deneyin.',
           duration: 'long',
         });
+        console.warn('launchCamera hatası', result.errorCode, result.errorMessage);
         reportError(new Error(result.errorMessage ?? result.errorCode), 'pickFromCamera');
         return;
       }

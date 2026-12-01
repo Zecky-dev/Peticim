@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { Asset } from 'react-native-image-picker';
 import { useImagePicker } from '@hooks/useImagePicker';
-import { useLoading } from '@context/LoadingContext';
 import { showToast } from '@config/toastConfig';
 import { MAX_PHOTOS } from '../constants';
 import type { AdoptionForm } from '../types';
@@ -13,7 +12,6 @@ const PICK_OPTIONS = { mediaType: 'photo', maxHeight: 800, maxWidth: 800 } as co
 /** Fotoğraf seçimi (kamera/galeri), sıralama, kapak seçimi ve silme. */
 export const usePhotos = (form: AdoptionForm) => {
   const { pickFromLibrary, pickFromCamera } = useImagePicker();
-  const { showLoading, hideLoading } = useLoading();
   const [sourceSheetVisible, setSourceSheetVisible] = useState(false);
   // Fotoğraf sürüklenirken üstteki kaydırma kilitlenir.
   const [scrollEnabled, setScrollEnabled] = useState(true);
@@ -32,7 +30,7 @@ export const usePhotos = (form: AdoptionForm) => {
     setSourceSheetVisible(false);
     await new Promise<void>(resolve => setTimeout(resolve, 350));
     try {
-      showLoading();
+      // Yükleniyor göstergesi (Modal) açıkken iOS sistem kamerasını/seçicisini sunamaz; bu yüzden gösterilmez.
       const picked =
         source === 'camera'
           ? await pickFromCamera({ ...PICK_OPTIONS, saveToPhotos: false })
@@ -44,8 +42,6 @@ export const usePhotos = (form: AdoptionForm) => {
         text1: 'Hata',
         text2: error instanceof Error ? error.message : undefined,
       });
-    } finally {
-      hideLoading();
     }
   };
 

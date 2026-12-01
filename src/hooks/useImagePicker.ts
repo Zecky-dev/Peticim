@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { showToast } from '@config/toastConfig';
 import { reportError } from '@utils/errors';
 import {
   launchImageLibrary,
@@ -38,6 +39,22 @@ export const useImagePicker = () => {
       });
 
       if (result.didCancel) return;
+      if (result.errorCode) {
+        // Sessizce başarısız olmasın: izin yok / kamera yok durumları kullanıcıya bildirilir.
+        showToast({
+          type: 'error',
+          text1: 'Kamera açılamadı',
+          text2:
+            result.errorCode === 'permission'
+              ? 'Kamera izni verilmedi. Ayarlardan Peticim için kamera iznini açın.'
+              : result.errorCode === 'camera_unavailable'
+              ? 'Bu cihazda kamera kullanılamıyor.'
+              : 'Lütfen tekrar deneyin.',
+          duration: 'long',
+        });
+        reportError(new Error(result.errorMessage ?? result.errorCode), 'pickFromCamera');
+        return;
+      }
       if (result.assets) {
         setImages(result.assets);
         return result.assets;

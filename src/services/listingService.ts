@@ -123,7 +123,11 @@ export const getListings = async (
 // ============================
 // TOGGLE FAVORITE
 // ============================
-export const toggleFavorite = async (listingId?: string, userId?: string) => {
+export const setFavorite = async (
+  listingId: string | undefined,
+  userId: string | undefined,
+  favorite: boolean,
+) => {
   if (!listingId || !userId) {
     showToast({
       type: 'error',
@@ -133,20 +137,11 @@ export const toggleFavorite = async (listingId?: string, userId?: string) => {
     return false;
   }
 
+  // Durum çağıran tarafından bilinir (arayüz anında güncellenir); sunucu uçları tekrar çağrılabilir olduğu için
+  // önce Firestore'dan okuma yapılmaz.
   try {
-    const userRef = doc(db, 'Users', userId);
-    const userDoc = await getDoc(userRef);
-
-    if (!userDoc.exists()) return false;
-
-    const userData = userDoc.data();
-    const favorites = userData?.favorites || [];
-
-    if (favorites.includes(listingId)) {
-      await removeFavoriteRemote(listingId);
-    } else {
-      await addFavoriteRemote(listingId);
-    }
+    if (favorite) await addFavoriteRemote(listingId);
+    else await removeFavoriteRemote(listingId);
     return true;
   } catch (error) {
     showErrorToast(error, 'FAVORITE');

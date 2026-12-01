@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
@@ -8,7 +8,7 @@ import { incrementViewsInCache } from '@hooks/useListings';
 import {
   deleteListing,
   registerListingView,
-  toggleFavorite,
+  setFavorite,
 } from '@services/listingService';
 import { maybeRequestReview } from '@utils/appReview';
 import type { ListingItem } from 'types/listing';
@@ -24,6 +24,7 @@ export const useListingActions = (listing: ListingItem, owner: User | null) => {
   const { user, userDetails, refreshUserDetails } = useAuth();
   const { showLoading, hideLoading } = useLoading();
   const [isFavorited, setIsFavorited] = useState(false);
+  const favoritePending = useRef(false);
   const [mapSheetVisible, setMapSheetVisible] = useState(false);
 
   const isOwner = listing.userId === user?.uid;
@@ -42,10 +43,19 @@ export const useListingActions = (listing: ListingItem, owner: User | null) => {
     }
   }, [userDetails?.favorites, listing.id]);
 
+  // İyimser güncelleme: kalp anında değişir, istek arkada gider; başarısız olursa eski haline döner.
   const toggleFavoriteListing = async () => {
-    if (!(await toggleFavorite(listing.id, user?.uid))) return;
-    if (!isFavorited) maybeRequestReview('favorite_added');
-    setIsFavorited(!isFavorited);
+    if (favoritePending.current) return;
+    favoritePending.current = true;
+    const next = !isFavorited;
+    setIsFavorited(next);
+    const ok = await setFavorite(listing.id, user?.uid, next);
+    favoritePending.current = false;
+    if (!ok) {
+      setIsFavorited(!next);
+      return;
+    }
+    if (next) maybeRequestReview('favorite_added');
     refreshUserDetails();
   };
 

@@ -55,6 +55,14 @@ export default StyleSheet.create({
   },
   joinText: { fontFamily: 'Comfortaa-Bold', fontWeight: '700', fontSize: 12, color: colors.primaryStrong },
   menu: { width: '100%', gap: 10, marginTop: 10 },
+  addName: { color: colors.primaryStrong, textDecorationLine: 'underline' },
+  deleteLink: { alignSelf: 'center', paddingVertical: 14, marginTop: 6 },
+  deleteLinkText: {
+    fontSize: 13.5,
+    fontWeight: '500',
+    color: '#B42318',
+    textDecorationLine: 'underline',
+  },
   menuCard: {
     flexDirection: 'row',
     alignItems: 'center',

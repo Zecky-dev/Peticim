@@ -13,6 +13,7 @@ export type ErrorArea =
   | 'FAVORITE'
   | 'PROFILE_UPDATE'
   | 'PROFILE_PHOTO'
+  | 'ACCOUNT_DELETE'
   | 'AUTH';
 
 /** API'nin hata yanıtı gövdesi. */

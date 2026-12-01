@@ -3,6 +3,8 @@ import {
   FirebaseAuthTypes,
   AppleAuthProvider,
   GoogleAuthProvider,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
   signInWithEmailAndPassword,
   sendEmailVerification,
   sendPasswordResetEmail,
@@ -11,6 +13,7 @@ import { auth } from './firebase';
 import { showToast } from '@config/toastConfig';
 import {
   clearFcmTokenRemote,
+  deleteAccountRemote,
   ensureProfileRemote,
   setFcmTokenRemote,
 } from '@api/users';
@@ -223,4 +226,82 @@ export const appleSignIn = async (onAccountSelected?: () => void) => {
       text2: 'Lütfen tekrar deneyin.',
     });
   }
+};
+
+export type SignInProvider = 'password' | 'google' | 'apple';
+
+/** Mevcut oturumun giriş yöntemi (hesap silmeden önce doğru yeniden doğrulamayı seçmek için). */
+export const getSignInProvider = (): SignInProvider | null => {
+  const ids = auth.currentUser?.providerData.map(p => p.providerId) ?? [];
+  if (ids.includes('apple.com')) return 'apple';
+  if (ids.includes('google.com')) return 'google';
+  if (ids.includes('password')) return 'password';
+  return null;
+};
+
+/**
+ * Hesap silmeden önce kimliği yeniden doğrular (sunucu son 5 dakikada girilmiş oturum ister).
+ * Şifreli hesapta `password` gerekir; Google/Apple için ilgili pencere yeniden açılır.
+ * Apple için hesap bağlantısını iptal etmekte kullanılacak `authorizationCode` döner.
+ */
+export const reauthenticateForDeletion = async (
+  password?: string,
+): Promise<{ appleAuthorizationCode?: string }> => {
+  const user = auth.currentUser;
+  const provider = getSignInProvider();
+  if (!user || !provider) throw new Error('Oturum bulunamadı.');
+
+  let appleAuthorizationCode: string | undefined;
+
+  if (provider === 'password') {
+    if (!user.email || !password) throw new Error('Şifre gerekli.');
+    await reauthenticateWithCredential(
+      user,
+      EmailAuthProvider.credential(user.email, password),
+    );
+  } else if (provider === 'google') {
+    await GoogleSignin.hasPlayServices();
+    const response = await GoogleSignin.signIn();
+    if (!isSuccessResponse(response)) throw cancelled();
+    await reauthenticateWithCredential(
+      user,
+      GoogleAuthProvider.credential(response.data.idToken),
+    );
+  } else {
+    const response = await appleAuth.performRequest({
+      requestedOperation: appleAuth.Operation.LOGIN,
+      requestedScopes: [appleAuth.Scope.EMAIL],
+    });
+    const { identityToken, nonce, authorizationCode } = response;
+    if (!identityToken) throw new Error('Apple kimlik belirteci alınamadı.');
+    await reauthenticateWithCredential(
+      user,
+      AppleAuthProvider.credential(identityToken, nonce),
+    );
+    appleAuthorizationCode = authorizationCode ?? undefined;
+  }
+
+  // Yeni auth_time'lı token: sunucu "yakın zamanda doğrulandı" kontrolünü bununla yapar.
+  await user.getIdToken(true);
+  return { appleAuthorizationCode };
+};
+
+/** Kullanıcı Google/Apple penceresini kapattı: hata olarak gösterilmez. */
+const cancelled = () =>
+  Object.assign(new Error('cancelled'), { code: 'auth/cancelled' });
+export const isCancelledError = (error: unknown) =>
+  getFirebaseCode(error) === 'auth/cancelled' ||
+  getFirebaseCode(error) === statusCodes.SIGN_IN_CANCELLED ||
+  getFirebaseCode(error) === appleAuth.Error.CANCELED;
+
+/**
+ * Hesabı kalıcı olarak siler. Önce (Apple ise) Apple bağlantısı iptal edilir, sonra sunucu tüm veriyi ve
+ * Firebase hesabını siler. Çağıran, başarıdan sonra yerel oturumu kapatmalıdır.
+ */
+export const deleteAccountWithServer = async (appleAuthorizationCode?: string) => {
+  if (appleAuthorizationCode) {
+    // App Store gereği: Apple ile açılmış hesap silinirken Apple belirteci iptal edilir. En iyi çaba.
+    await auth.revokeToken(appleAuthorizationCode).catch(e => reportSilently(e, 'ACCOUNT_DELETE'));
+  }
+  await deleteAccountRemote();
 };

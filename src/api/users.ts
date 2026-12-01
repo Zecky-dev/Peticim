@@ -46,3 +46,11 @@ export const addFavoriteRemote = async (listingId: string) => {
 export const removeFavoriteRemote = async (listingId: string) => {
   await axiosClient.delete(`/users/me/favorites/${listingId}`);
 };
+
+/**
+ * Hesabı ve tüm verisini kalıcı olarak siler (ilanlar, görseller, profil, Firebase hesabı).
+ * Sunucu, oturumun son 5 dakika içinde doğrulanmış olmasını ister (önce yeniden doğrulama yapılmalı).
+ */
+export const deleteAccountRemote = async () => {
+  await axiosClient.delete('/users/me');
+};

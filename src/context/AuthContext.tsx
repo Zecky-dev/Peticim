@@ -18,6 +18,9 @@ import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { auth, db } from '@services/firebase';
 import {
   appleSignIn,
+  deleteAccountWithServer,
+  isCancelledError,
+  reauthenticateForDeletion,
   googleSignIn,
   releaseFcmToken,
   resetPassword,
@@ -25,7 +28,8 @@ import {
   signUpUser,
 } from '@services/authService';
 import { subscribeToUser } from '@services/userService';
-import { reportError } from '@utils/errors';
+import { showToast } from '@config/toastConfig';
+import { getFirebaseCode, reportError, showErrorToast } from '@utils/errors';
 import type { User } from 'types/user';
 import { useLoading } from './LoadingContext';
 
@@ -45,6 +49,8 @@ interface AuthContextType {
     otherData: RegisterData,
   ) => Promise<void>;
   logout: () => Promise<void>;
+  /** Kimliği yeniden doğrulayıp hesabı kalıcı siler. Başarılıysa true (oturum kapanır). */
+  deleteAccount: (password?: string) => Promise<boolean>;
   passwordReset: (email: string) => Promise<void>;
   googleLogin: () => Promise<void>;
   appleLogin: () => Promise<void>;
@@ -186,6 +192,56 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     [withLoading],
   );
 
+  const deleteAccount = useCallback(
+    async (password?: string) => {
+      try {
+        // Google/Apple penceresi açılabileceği için yükleniyor göstergesi yeniden doğrulamadan sonra açılır.
+        const { appleAuthorizationCode } =
+          await reauthenticateForDeletion(password);
+        showLoading();
+        await deleteAccountWithServer(appleAuthorizationCode);
+        await GoogleSignin.signOut().catch(() => {});
+        await signOut(auth).catch(() => {});
+        setUser(null);
+        setUserDetails(null);
+        showToast({
+          type: 'success',
+          text1: 'Hesabınız silindi',
+          text2: 'Tüm verileriniz kalıcı olarak silindi.',
+        });
+        return true;
+      } catch (error) {
+        if (isCancelledError(error)) return false;
+        const code = getFirebaseCode(error);
+        if (
+          code === 'auth/wrong-password' ||
+          code === 'auth/invalid-credential' ||
+          code === 'auth/invalid-login-credentials'
+        ) {
+          showToast({ type: 'error', text1: 'Hata', text2: 'Şifre hatalı.' });
+        } else if (code === 'auth/user-mismatch') {
+          showToast({
+            type: 'error',
+            text1: 'Hata',
+            text2: 'Lütfen şu an giriş yaptığınız hesabı seçin.',
+          });
+        } else if (code === 'auth/too-many-requests') {
+          showToast({
+            type: 'error',
+            text1: 'Hata',
+            text2: 'Çok fazla deneme yapıldı. Lütfen daha sonra tekrar deneyin.',
+          });
+        } else {
+          showErrorToast(error, 'ACCOUNT_DELETE');
+        }
+        return false;
+      } finally {
+        hideLoading();
+      }
+    },
+    [showLoading, hideLoading],
+  );
+
   const login = useCallback(
     (email: string, password: string) =>
       withLoading(async () => {
@@ -246,6 +302,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       login,
       register,
       logout,
+      deleteAccount,
       passwordReset,
       googleLogin,
       appleLogin,
@@ -258,6 +315,7 @@ const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       login,
       register,
       logout,
+      deleteAccount,
       passwordReset,
       googleLogin,
       appleLogin,

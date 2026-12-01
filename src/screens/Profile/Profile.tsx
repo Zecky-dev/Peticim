@@ -6,11 +6,13 @@ import moment from 'moment';
 import 'moment/locale/tr';
 import { ConfirmSheet, Icon, OptionSheet } from '@components';
 import { useAuth } from '@context/AuthContext';
+import { getSignInProvider } from '@services/authService';
 import { sendEmail } from '@services/contactService';
 import { requestReviewFromSettings } from '@utils/appReview';
 import { getAppVersion } from '@utils/appVersion';
 import colors from '@utils/colors';
 import type { AppNavigation } from 'types/navigation';
+import DeleteAccountSheet from './components/DeleteAccountSheet';
 import AvatarPreview from './components/AvatarPreview';
 import MenuItem from './components/MenuItem';
 import ProfileEmail from './components/ProfileEmail';
@@ -22,7 +24,7 @@ const CONTACT_MAIL = 'peticimapp@gmail.com';
 const DONATE_URL = 'https://buymeacoffee.com/zeckydev';
 
 const Profile = () => {
-  const { userDetails, logout } = useAuth();
+  const { userDetails, logout, deleteAccount } = useAuth();
   const topInset = useTopInset();
   const navigation = useNavigation<AppNavigation>();
   const photo = useProfilePhoto();
@@ -30,6 +32,9 @@ const Profile = () => {
   const [donateVisible, setDonateVisible] = useState(false);
   const [donateWebVisible, setDonateWebVisible] = useState(false);
   const [logoutVisible, setLogoutVisible] = useState(false);
+  const [deleteVisible, setDeleteVisible] = useState(false);
+
+  const fullName = `${userDetails?.name ?? ''} ${userDetails?.surname ?? ''}`.trim();
 
   const joined = userDetails?.createdAt?.toDate
     ? moment(userDetails.createdAt.toDate()).format('MMMM YYYY')
@@ -73,9 +78,20 @@ const Profile = () => {
           </TouchableOpacity>
         </TouchableOpacity>
 
-        <Text style={styles.nameSurname}>
-          {userDetails?.name} {userDetails?.surname}
-        </Text>
+        {fullName ? (
+          <Text style={styles.nameSurname}>{fullName}</Text>
+        ) : (
+          // Apple adı yalnızca ilk yetkilendirmede verir; ad yoksa kullanıcı buradan ekleyebilir.
+          <TouchableOpacity
+            activeOpacity={0.7}
+            hitSlop={8}
+            onPress={() => navigation.navigate('AccountDetails')}
+            accessibilityRole="button"
+            accessibilityLabel="Adınızı ekleyin"
+          >
+            <Text style={[styles.nameSurname, styles.addName]}>Adınızı ekleyin</Text>
+          </TouchableOpacity>
+        )}
         <ProfileEmail email={userDetails?.email} />
         {!!joined && (
           <View style={styles.joinPill}>
@@ -148,6 +164,17 @@ const Profile = () => {
             onPress={() => setLogoutVisible(true)}
           />
         </View>
+
+        <TouchableOpacity
+          activeOpacity={0.6}
+          hitSlop={10}
+          style={styles.deleteLink}
+          onPress={() => setDeleteVisible(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Hesabımı sil"
+        >
+          <Text style={styles.deleteLinkText}>Hesabımı Sil</Text>
+        </TouchableOpacity>
       </ScrollView>
 
       <AvatarPreview
@@ -193,6 +220,17 @@ const Profile = () => {
         message="Hesabınızdan çıkış yaptığınızda ilan ekleme ve favorilere erişim gibi özellikleri kullanmak için tekrar giriş yapmanız gerekecektir."
         confirmLabel="Çıkış Yap"
         confirmIcon="logout"
+      />
+
+      <DeleteAccountSheet
+        visible={deleteVisible}
+        provider={getSignInProvider()}
+        onClose={() => setDeleteVisible(false)}
+        onConfirm={async password => {
+          const deleted = await deleteAccount(password);
+          // Başarısız/iptal: kullanıcı tekrar deneyebilsin diye sayfa yeniden açılır.
+          if (!deleted) setTimeout(() => setDeleteVisible(true), 300);
+        }}
       />
 
       <ConfirmSheet

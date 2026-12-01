@@ -15,10 +15,17 @@ import type { FeedbackCategory } from '@services/feedbackService';
 import { MAX_FEEDBACK_PHOTOS, MAX_MESSAGE_LENGTH, useFeedback } from './hooks/useFeedback';
 import styles from './Feedback.style';
 
-const CATEGORIES: { key: FeedbackCategory; label: string }[] = [
-  { key: 'bug', label: 'Hata' },
-  { key: 'suggestion', label: 'Öneri' },
-  { key: 'other', label: 'Diğer' },
+// Her tür kendi renginde: hata kırmızı, öneri amber, diğer mavi.
+const CATEGORIES: {
+  key: FeedbackCategory;
+  label: string;
+  icon: string;
+  solid: string;
+  soft: string;
+}[] = [
+  { key: 'bug', label: 'Hata', icon: 'bug-outline', solid: '#DC2626', soft: colors.errorSoft },
+  { key: 'suggestion', label: 'Öneri', icon: 'lightbulb-on-outline', solid: '#B45309', soft: colors.warningSoft },
+  { key: 'other', label: 'Diğer', icon: 'message-text-outline', solid: colors.info, soft: colors.infoSoft },
 ];
 
 /** Kullanıcının geri bildirim gönderdiği ekran: tür, mesaj ve fotoğraf. Cihaz bilgisi otomatik eklenir. */
@@ -47,10 +54,14 @@ const Feedback = () => {
                   <TouchableOpacity
                     key={c.key}
                     activeOpacity={0.8}
-                    style={[styles.chip, active && styles.chipActive]}
+                    style={[
+                      styles.chip,
+                      active && { backgroundColor: c.soft, borderColor: c.solid },
+                    ]}
                     onPress={() => f.setCategory(c.key)}
                   >
-                    <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                    <Icon name={c.icon} size={18} color={c.solid} />
+                    <Text style={[styles.chipText, active && { color: c.solid }]}>
                       {c.label}
                     </Text>
                   </TouchableOpacity>

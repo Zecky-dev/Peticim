@@ -30,6 +30,8 @@ export default StyleSheet.create({
   chip: {
     flex: 1,
     height: 44,
+    flexDirection: 'row',
+    gap: 6,
     borderRadius: 22,
     borderWidth: 1,
     borderColor: colors.border,
@@ -37,17 +39,12 @@ export default StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chipActive: {
-    backgroundColor: colors.primarySoft,
-    borderColor: colors.primaryLight,
-  },
   chipText: {
     color: colors.textSecondary,
     fontFamily: 'Comfortaa-Bold',
     fontWeight: '700',
     fontSize: 13,
   },
-  chipTextActive: { color: colors.primaryStrong },
   messageInput: {
     minHeight: 150,
     borderRadius: 14,

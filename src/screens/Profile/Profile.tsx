@@ -7,7 +7,6 @@ import 'moment/locale/tr';
 import { ConfirmSheet, Icon, OptionSheet } from '@components';
 import { useAuth } from '@context/AuthContext';
 import { getSignInProvider } from '@services/authService';
-import { sendEmail } from '@services/contactService';
 import { requestReviewFromSettings } from '@utils/appReview';
 import { getAppVersion } from '@utils/appVersion';
 import colors from '@utils/colors';
@@ -20,7 +19,6 @@ import WebViewModal from './components/WebViewModal';
 import { useProfilePhoto } from './hooks/useProfilePhoto';
 import styles from './Profile.style';
 
-const CONTACT_MAIL = 'bearzapps@gmail.com';
 const DONATE_URL = 'https://buymeacoffee.com/zeckydev';
 
 const Profile = () => {
@@ -123,9 +121,7 @@ const Profile = () => {
             iconBg={colors.infoSoft}
             title="Bize Ulaş"
             subtitle="Görüş ve önerilerinizi iletin"
-            onPress={() =>
-              sendEmail(CONTACT_MAIL, `Peticim geri bildirim (v${getAppVersion()})`)
-            }
+            onPress={() => navigation.navigate('Feedback')}
           />
           <MenuItem
             icon="information-outline"

@@ -31,6 +31,7 @@ export type AppStackParamList = {
   AdoptionOwnerProfile: { ownerData: User | null };
   Notifications: undefined;
   AccountDetails: undefined;
+  Feedback: undefined;
   MyAdoptionListings: undefined;
 };
 

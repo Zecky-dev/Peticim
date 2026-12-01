@@ -4,6 +4,7 @@ import {
   AccountDetails,
   AdoptionDetails,
   AdoptionOwnerProfile,
+  Feedback,
   MyAdoptionListings,
   Notifications,
 } from '@screens';
@@ -25,6 +26,7 @@ const AppStack = () => (
     <Stack.Screen name="AdoptionOwnerProfile" component={AdoptionOwnerProfile} />
     <Stack.Screen name="Notifications" component={Notifications} />
     <Stack.Screen name="AccountDetails" component={AccountDetails} />
+    <Stack.Screen name="Feedback" component={Feedback} />
     <Stack.Screen name="MyAdoptionListings" component={MyAdoptionListings} />
   </Stack.Navigator>
 );

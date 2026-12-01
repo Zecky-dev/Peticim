@@ -19,6 +19,7 @@ Kimlik ve iletişim bilgilerimiz, yasal başvurular için talep üzerine, e-post
 - **İlan bilgileri:** hayvana ait bilgiler ve fotoğraflar, ilana eklediğiniz telefon numarası, ilan konumu.
 - **Konum:** "Konumumu Al" ile cihaz konumunuz, ya da elle seçtiğiniz il/ilçe/mahalle. "Yakınımdaki ilanlar" için cihaz konumunuz anlık kullanılır ve hesabınızda saklanmaz.
 - **Kullanım bilgileri:** favorileriniz, yaptığınız ilan raporları, hesap durumunuz (kısıtlama bilgisi, gizlilik metnini onay zamanı).
+- **Geri bildirim:** "Bize Ulaş" ekranından gönderdiğiniz mesaj, eklediğiniz fotoğraflar, gönderim zamanı, cihaz modeli, işletim sistemi ve uygulama sürümü ile ad ve e-posta adresiniz yöneticiye e-postayla iletilir; talebinizi yanıtlamak ve sorunu gidermek için kullanılır.
 - **Teknik bilgiler:** bildirim jetonu, cihaz modeli, işletim sistemi, uygulama sürümü, IP adresi, hata ve çökme kayıtları. Hata ayıklama amacıyla oturumların bir kısmında (hata oluşanlarda tamamında) ekran kaydı da alınır; metinler ve görseller varsayılan olarak maskelenir. Bazı hata kayıtlarına e-posta, kullanıcı kimliği veya ilan bilgisi gibi bağlam verileri eklenebilir.
 
 Uygulama özel nitelikli kişisel veri istemez. İlan açıklaması ve rapor gibi serbest metin alanlarına başkalarının kişisel verilerini veya hassas bilgileri yazmayınız. Uygulama **reklam göstermez** ve davranışsal profilleme yapmaz.

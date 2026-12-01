@@ -14,6 +14,7 @@ export type ErrorArea =
   | 'PROFILE_UPDATE'
   | 'PROFILE_PHOTO'
   | 'ACCOUNT_DELETE'
+  | 'FEEDBACK'
   | 'AUTH';
 
 /** API'nin hata yanıtı gövdesi. */

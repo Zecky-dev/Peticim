@@ -22,24 +22,35 @@ const PICK_OPTIONS = {
   quality: 0.7,
 } as const;
 
+const safe = (read: () => string) => {
+  try {
+    return read();
+  } catch {
+    return '';
+  }
+};
+
+/**
+ * İşletim sistemi sürümü: iOS'ta "27.2.1", Android'de "15 (API 35)". Android'de `Platform.Version` SDK (API) seviyesidir
+ * (35), kullanıcının bildiği sürüm numarası (15) değildir; ikisi birlikte yazılır.
+ */
+const readOsVersion = () => {
+  const system = safe(() => DeviceInfo.getSystemVersion());
+  if (Platform.OS === 'android') {
+    return system ? `${system} (API ${Platform.Version})` : `API ${Platform.Version}`;
+  }
+  return system || String(Platform.Version);
+};
+
 /** Cihaz bilgisi: sorunu yeniden üretebilmek için e-postaya eklenir. Okunamayan alan boş geçilir. */
-const collectDeviceInfo = () => {
-  const safe = (read: () => string) => {
-    try {
-      return read();
-    } catch {
-      return '';
-    }
-  };
-  return {
+const collectDeviceInfo = () => ({
     platform: Platform.OS === 'ios' ? ('ios' as const) : ('android' as const),
-    osVersion: String(Platform.Version),
+    osVersion: readOsVersion(),
     appVersion: getAppVersion(),
     buildNumber: safe(() => DeviceInfo.getBuildNumber()),
     deviceModel: safe(() => DeviceInfo.getModel()),
     locale: Intl.DateTimeFormat().resolvedOptions().locale,
-  };
-};
+});
 
 /** Geri bildirim formu: kategori, mesaj, fotoğraflar ve gönderim. */
 export const useFeedback = () => {

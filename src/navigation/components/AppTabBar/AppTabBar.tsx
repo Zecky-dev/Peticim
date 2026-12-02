@@ -11,7 +11,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBottomInset } from '@hooks/useBottomInset';
 import Icon from '@components/Icon';
 import EdgeFade from './components/EdgeFade';
 import colors from '@utils/colors';
@@ -171,7 +171,6 @@ const CenterItem = ({
 
 /** Beyaz, yuvarlak köşeli alt menü; ortada yükselen "İlan Ver" düğmesi. */
 const AppTabBar = ({ state, descriptors, navigation }: BottomTabBarProps) => {
-  const insets = useSafeAreaInsets();
   const [keyboardVisible, setKeyboardVisible] = React.useState(false);
   // Liste kaydırılırken menü gizlenir, kaydırma durunca geri gelir.
   const [scrollHidden, setScrollHidden] = React.useState(getTabBarScrollHidden());
@@ -210,7 +209,7 @@ const AppTabBar = ({ state, descriptors, navigation }: BottomTabBarProps) => {
     }).start();
   }, [shouldHide, slide]);
 
-  const bottomGap = Math.max(insets.bottom, 12);
+  const bottomGap = useBottomInset(12);
   const onMap = state.routes[state.index].name === 'MapStack';
 
   return (

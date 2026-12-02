@@ -3,6 +3,7 @@ import { View, ActivityIndicator } from 'react-native';
 import Modal from 'react-native-modal';
 import styles from './Loading.style';
 import colors from '@utils/colors';
+import { navigationBarTranslucentProps } from '@utils/modalProps';
 
 type LoadingProps = {
   isVisible: boolean;
@@ -21,6 +22,8 @@ const Loading = ({ isVisible }: LoadingProps) => {
       animationOutTiming={150}
       useNativeDriver
       useNativeDriverForBackdrop
+      statusBarTranslucent
+      {...navigationBarTranslucentProps}
     >
       <View style={styles.card}>
         <ActivityIndicator size="small" color={colors.primaryLight} />

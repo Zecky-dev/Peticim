@@ -231,6 +231,7 @@ const ImageViewer = ({ visible, ...rest }: ImageViewerProps) => (
     animationType="fade"
     transparent
     statusBarTranslucent
+    navigationBarTranslucent
     onRequestClose={rest.onClose}
   >
     <SafeAreaProvider>

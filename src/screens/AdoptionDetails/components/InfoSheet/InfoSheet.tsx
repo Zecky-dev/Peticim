@@ -59,7 +59,13 @@ const InfoSheet = ({
       </View>
 
       <View style={styles.infoWrap}>
-        <View style={styles.locationCard}>
+        <TouchableOpacity
+          activeOpacity={0.8}
+          style={styles.locationCard}
+          onPress={onOpenMap}
+          accessibilityRole="button"
+          accessibilityLabel="Konumu haritada aç"
+        >
           <View style={styles.infoIcon}>
             <Icon name="map-marker-outline" size={20} color={colors.primaryStrong} />
           </View>
@@ -69,15 +75,10 @@ const InfoSheet = ({
               {address.district ? `${address.district}, ${address.city}` : address.city}
             </Text>
           </View>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={styles.mapButton}
-            onPress={onOpenMap}
-            accessibilityLabel="Konumu haritada aç"
-          >
+          <View style={styles.mapButton}>
             <Icon name="chevron-right" size={26} color={colors.primaryStrong} />
-          </TouchableOpacity>
-        </View>
+          </View>
+        </TouchableOpacity>
         {(hasSterilized || hasVaccinated) && (
           <View style={styles.healthRow}>
             {hasSterilized && (

@@ -24,7 +24,10 @@ export const useListingActions = (listing: ListingItem, owner: User | null) => {
   const { user, userDetails, refreshUserDetails } = useAuth();
   const { showLoading, hideLoading } = useLoading();
   const [isFavorited, setIsFavorited] = useState(false);
-  const favoritePending = useRef(false);
+  // Kullanıcının istediği son favori durumu (null: bekleyen istek yok) ve sunucudaki son bilinen durum.
+  const desiredFavorite = useRef<boolean | null>(null);
+  const syncingFavorite = useRef(false);
+  const serverFavorite = useRef(false);
   const [mapSheetVisible, setMapSheetVisible] = useState(false);
 
   const isOwner = listing.userId === user?.uid;
@@ -38,25 +41,43 @@ export const useListingActions = (listing: ListingItem, owner: User | null) => {
   }, [listing.id, listing.status, isOwner, user?.uid, queryClient]);
 
   useEffect(() => {
-    if (userDetails?.favorites) {
-      setIsFavorited(userDetails.favorites.includes(listing.id));
-    }
+    if (!userDetails?.favorites) return;
+    serverFavorite.current = userDetails.favorites.includes(listing.id);
+    // Bekleyen bir istek varken eski sunucu verisi kalbi geri çevirmesin.
+    if (desiredFavorite.current === null) setIsFavorited(serverFavorite.current);
   }, [userDetails?.favorites, listing.id]);
 
-  // İyimser güncelleme: kalp anında değişir, istek arkada gider; başarısız olursa eski haline döner.
-  const toggleFavoriteListing = async () => {
-    if (favoritePending.current) return;
-    favoritePending.current = true;
-    const next = !isFavorited;
-    setIsFavorited(next);
-    const ok = await setFavorite(listing.id, user?.uid, next);
-    favoritePending.current = false;
-    if (!ok) {
-      setIsFavorited(!next);
-      return;
+  // İyimser güncelleme: kalp anında değişir. Hızlı art arda dokunuşlar yutulmaz; istekler sırayla gider ve
+  // son istenen durum sunucuya yazılır. Başarısız olursa kalp sunucudaki duruma döner.
+  const syncFavorite = async () => {
+    if (syncingFavorite.current) return;
+    syncingFavorite.current = true;
+    try {
+      while (desiredFavorite.current !== null) {
+        const target = desiredFavorite.current;
+        const ok = await setFavorite(listing.id, user?.uid, target);
+        if (!ok) {
+          desiredFavorite.current = null;
+          setIsFavorited(serverFavorite.current);
+          return;
+        }
+        serverFavorite.current = target;
+        if (desiredFavorite.current === target) {
+          desiredFavorite.current = null;
+          if (target) maybeRequestReview('favorite_added');
+        }
+      }
+    } finally {
+      syncingFavorite.current = false;
     }
-    if (next) maybeRequestReview('favorite_added');
     refreshUserDetails();
+  };
+
+  const toggleFavoriteListing = () => {
+    const next = !(desiredFavorite.current ?? isFavorited);
+    desiredFavorite.current = next;
+    setIsFavorited(next);
+    syncFavorite();
   };
 
   const confirmDelete = () =>

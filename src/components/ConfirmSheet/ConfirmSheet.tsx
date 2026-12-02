@@ -7,6 +7,7 @@ import Button from '@components/Button';
 import colors from '@utils/colors';
 import ModalToast from '@components/ModalToast';
 import styles from './ConfirmSheet.style';
+import { navigationBarTranslucentProps } from '@utils/modalProps';
 
 type ConfirmSheetProps = {
   visible: boolean;
@@ -77,6 +78,7 @@ const ConfirmSheet = ({
       useNativeDriverForBackdrop
       hideModalContentWhileAnimating
       statusBarTranslucent
+      {...navigationBarTranslucentProps}
     >
       <View style={[styles.sheet, { paddingBottom: bottomInset + 8 }]}>
         <View style={styles.grabber} />

@@ -67,6 +67,7 @@ const AvatarPreview = ({
       transparent
       animationType="fade"
       statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={onClose}
       onDismiss={Platform.OS === 'ios' ? runPendingChange : undefined}
     >

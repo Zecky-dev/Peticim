@@ -60,48 +60,52 @@ export const maybeRequestReview = async (trigger: ReviewTrigger) => {
 const markReviewDone = () => AsyncStorage.setItem(DONE_KEY, '1').catch(() => {});
 
 // App Store'daki uygulama kimliği (App Store Connect > Uygulama Bilgileri > Apple Kimliği).
-// Boş bırakılırsa iOS'ta sistem penceresi açılamadığında yalnızca bilgi mesajı gösterilir.
-const APP_STORE_ID = '';
+const APP_STORE_ID = '6841862746';
 const ANDROID_PACKAGE = 'com.zeckydev.peticim';
 
 /**
  * Kullanıcı ayarlardan "Uygulamayı Değerlendir"e bastığında çalışır. Otomatik isteğin aksine
- * bekleme süresi uygulanmaz. Sistem penceresi açılamazsa (sistem kotası, desteklenmeyen cihaz)
- * mağaza sayfasındaki değerlendirme ekranına yönlendirir.
+ * bekleme süresi uygulanmaz.
+ *
+ * Önce mağazanın değerlendirme sayfası açılır: kullanıcı kendi isteğiyle bastığı için görünür bir tepki gerekir.
+ * Sistem içi değerlendirme penceresi (StoreKit / Play In-App Review) burada güvenilmezdir: TestFlight ve test
+ * sürümlerinde hiç görünmez, yayında da sistem kotası dolunca sessizce hiçbir şey yapmaz; yine de "başarılı" döner.
+ * Mağaza açılamazsa (ör. uygulama henüz yayında değil) sistem penceresi denenir, o da olmazsa bilgi mesajı gösterilir.
  */
 export const requestReviewFromSettings = async () => {
-  try {
-    if (InAppReview.isAvailable()) {
-      const launched = await InAppReview.RequestInAppReview();
-      if (launched) {
-        await markReviewDone();
-        return;
-      }
-    }
-  } catch {
-    // Aşağıdaki yedek yola düş.
-  }
-
-  const storeUrl =
+  const storeUrls =
     Platform.OS === 'android'
-      ? `market://details?id=${ANDROID_PACKAGE}`
-      : APP_STORE_ID
-      ? `itms-apps://itunes.apple.com/app/id${APP_STORE_ID}?action=write-review`
-      : null;
+      ? [
+          `market://details?id=${ANDROID_PACKAGE}`,
+          `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`,
+        ]
+      : [
+          `itms-apps://itunes.apple.com/app/id${APP_STORE_ID}?action=write-review`,
+          `https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`,
+        ];
 
-  if (storeUrl) {
+  for (const url of storeUrls) {
     try {
-      await Linking.openURL(storeUrl);
+      await Linking.openURL(url);
       await markReviewDone();
       return;
     } catch {
-      // Mağaza açılamadı; aşağıdaki mesaj gösterilir.
+      // Sıradaki adresi dene.
     }
+  }
+
+  try {
+    if (InAppReview.isAvailable() && (await InAppReview.RequestInAppReview())) {
+      await markReviewDone();
+      return;
+    }
+  } catch {
+    // Aşağıdaki mesaj gösterilir.
   }
   showToast({
     type: 'info',
     text1: 'Şu an açılamadı',
-    text2: 'Değerlendirme penceresi şu anda gösterilemiyor, lütfen daha sonra tekrar dene.',
+    text2: 'Değerlendirme sayfası şu anda açılamıyor, lütfen daha sonra tekrar dene.',
     duration: 'medium',
   });
 };

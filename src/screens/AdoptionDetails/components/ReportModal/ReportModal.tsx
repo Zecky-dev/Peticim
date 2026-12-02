@@ -7,6 +7,7 @@ import colors from '@utils/colors';
 import { REPORT_REASONS, REPORT_TEXT_MAX } from '../../constants';
 import type { useReportListing } from '../../hooks/useReportListing';
 import styles from '../../AdoptionDetails.style';
+import { navigationBarTranslucentProps } from '@utils/modalProps';
 
 type ReportModalProps = {
   state: ReturnType<typeof useReportListing>;
@@ -23,6 +24,7 @@ const ReportModal = ({ state }: ReportModalProps) => (
     useNativeDriver
     useNativeDriverForBackdrop
     statusBarTranslucent
+    {...navigationBarTranslucentProps}
     hideModalContentWhileAnimating
     backdropTransitionOutTiming={0}
     animationOutTiming={220}

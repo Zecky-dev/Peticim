@@ -7,6 +7,7 @@ import { useBottomInset } from '@hooks/useBottomInset';
 import type { SignInProvider } from '@services/authService';
 import colors from '@utils/colors';
 import styles from './DeleteAccountSheet.style';
+import { navigationBarTranslucentProps } from '@utils/modalProps';
 
 type Props = {
   visible: boolean;
@@ -63,6 +64,7 @@ const DeleteAccountSheet = ({ visible, onClose, onConfirm, provider }: Props) =>
       avoidKeyboard
       hideModalContentWhileAnimating
       statusBarTranslucent
+      {...navigationBarTranslucentProps}
     >
       <View style={[styles.sheet, { paddingBottom: bottomInset + 8 }]}>
         <View style={styles.grabber} />

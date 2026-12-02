@@ -43,6 +43,8 @@ export default StyleSheet.create({
     fontSize: 20,
     color: colors.textPrimary,
     marginTop: 4,
+    // Konteyner boşluğu (12) ad ile e-posta arasında fazla açıktı; biraz daraltır.
+    marginBottom: -4,
   },
   joinPill: {
     flexDirection: 'row',

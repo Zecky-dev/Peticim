@@ -95,7 +95,12 @@ const Adoptions = () => {
 
   const refresh = () => {
     setRefreshing(true);
-    refetch().finally(() => setRefreshing(false));
+    // Kategoriler 10 dk önbellekte tutulur; çekerek yenilemede süreyi beklemeden güncellenir.
+    // Hata olursa (yedek listeye düşülür) yenilemeyi bozmasın diye yutulur.
+    const categories = queryClient
+      .refetchQueries({ queryKey: ['animalCategories'] })
+      .catch(() => undefined);
+    Promise.all([refetch(), categories]).finally(() => setRefreshing(false));
   };
 
   return (

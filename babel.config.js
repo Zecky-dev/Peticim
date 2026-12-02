@@ -1,4 +1,7 @@
-module.exports = {
+module.exports = (api) => {
+  // APP_ENV değişince babel önbelleği geçersiz olsun (aksi halde .env değerleri eski ortamdan kalır).
+  api.cache.using(() => process.env.APP_ENV || 'dev');
+  return {
   presets: ['module:@react-native/babel-preset'],
   plugins: [
     [
@@ -45,4 +48,5 @@ module.exports = {
       },
     ],
   ],
+};
 };

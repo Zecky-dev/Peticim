@@ -8,6 +8,7 @@ import { ConfirmSheet, Icon, OptionSheet } from '@components';
 import { useAuth } from '@context/AuthContext';
 import { getSignInProvider } from '@services/authService';
 import { requestReviewFromSettings } from '@utils/appReview';
+import { useReviewEnabled } from '@hooks/useReviewEnabled';
 import { getAppVersion } from '@utils/appVersion';
 import { getFirebaseProjectId, IS_TEST_ENVIRONMENT } from '@utils/environment';
 import colors from '@utils/colors';
@@ -30,6 +31,7 @@ const Profile = () => {
   const [previewVisible, setPreviewVisible] = useState(false);
   const [donateVisible, setDonateVisible] = useState(false);
   const [donateWebVisible, setDonateWebVisible] = useState(false);
+  const reviewEnabled = useReviewEnabled();
   const [logoutVisible, setLogoutVisible] = useState(false);
   const [deleteVisible, setDeleteVisible] = useState(false);
 
@@ -145,14 +147,16 @@ const Profile = () => {
               </View>
             }
           />
-          <MenuItem
-            icon="star-outline"
-            iconColor="#B45309"
-            iconBg={colors.warningSoft}
-            title="Uygulamayı Değerlendir"
-            subtitle="Görüşün bizim için çok değerli"
-            onPress={requestReviewFromSettings}
-          />
+          {reviewEnabled && (
+            <MenuItem
+              icon="star-outline"
+              iconColor="#B45309"
+              iconBg={colors.warningSoft}
+              title="Uygulamayı Değerlendir"
+              subtitle="Görüşün bizim için çok değerli"
+              onPress={requestReviewFromSettings}
+            />
+          )}
           <MenuItem
             icon="hand-heart-outline"
             iconColor={colors.female}

@@ -14,6 +14,8 @@ const rc = getRemoteConfig();
 rc.setDefaults({
   latest_app_version: '1.0.0',
   minimum_app_version: '1.0.0',
+  // Mağaza değerlendirmesi (JSON): {"enabled": bool, "ios_store_url": string, "android_store_url": string}
+  review_config: '{"enabled":true,"ios_store_url":"","android_store_url":""}',
 });
 
 export { app, auth, db, cm, rc };

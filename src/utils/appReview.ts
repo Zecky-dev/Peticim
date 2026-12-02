@@ -2,6 +2,7 @@ import { Linking, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import InAppReview from 'react-native-in-app-review';
 import { showToast } from '@config/toastConfig';
+import { fetchReviewConfig, readReviewConfig } from '@services/reviewConfigService';
 
 // Uygulama içi değerlendirme isteği. Sistem (Apple/Google) kendi kotasıyla sınırlar; biz de
 // kullanıcıyı bunaltmamak için ek bir bekleme süresi ve üst sınır uygularız.
@@ -32,6 +33,7 @@ export type ReviewTrigger =
  */
 export const maybeRequestReview = async (trigger: ReviewTrigger) => {
   try {
+    if (!readReviewConfig().enabled) return;
     if (!InAppReview.isAvailable()) return;
 
     // Kullanıcı daha önce değerlendirdiyse (ayarlardan kendisi başlattıysa) ya da yeterince sorduysak sorma.
@@ -73,18 +75,25 @@ const ANDROID_PACKAGE = 'com.zeckydev.peticim';
  * Mağaza açılamazsa (ör. uygulama henüz yayında değil) sistem penceresi denenir, o da olmazsa bilgi mesajı gösterilir.
  */
 export const requestReviewFromSettings = async () => {
+  const config = await fetchReviewConfig();
+  if (!config.enabled) return;
+
+  // Remote Config'teki adres önceliklidir; boşsa koddaki varsayılanlar kullanılır.
   const storeUrls =
     Platform.OS === 'android'
       ? [
+          config.androidStoreUrl,
           `market://details?id=${ANDROID_PACKAGE}`,
           `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`,
         ]
       : [
+          config.iosStoreUrl,
           `itms-apps://itunes.apple.com/app/id${APP_STORE_ID}?action=write-review`,
           `https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`,
         ];
 
   for (const url of storeUrls) {
+    if (!url) continue;
     try {
       await Linking.openURL(url);
       await markReviewDone();
